@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../api.dart';
 import '../theme.dart';
 import '../services/update_flow.dart';
+import '../services/update_service.dart';
 import '../services/native.dart';
 import 'admin_screen.dart';
 import 'transport_screen.dart';
@@ -24,6 +25,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _version = '';
   int _tapCount = 0;
   bool _notif = true;
+  bool _beta = false;
   String? _teacher; // режим преподавателя
   int _subgroup = 0; // 0 — все подгруппы
   DateTime _lastTap = DateTime.fromMillisecondsSinceEpoch(0);
@@ -36,6 +38,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
     NotifService.enabled().then((v) {
       if (mounted) setState(() => _notif = v);
+    });
+    UpdateService.betaEnabled().then((v) {
+      if (mounted) setState(() => _beta = v);
     });
     Profile.changed.addListener(_loadRole);
     _loadRole();
@@ -101,6 +106,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     final name = await Profile.pickTeacher(context);
     if (name != null) await Profile.setTeacher(name);
+  }
+
+  Future<void> _chooseTheme() async {
+    final cur = ThemeController.current.value;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            const Text('Оформление',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            const SizedBox(height: 4),
+            for (final p in AppThemePreset.values)
+              ListTile(
+                leading: Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [p.bg, p.primary],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    border: Border.all(color: p.border, width: 1.5),
+                  ),
+                ),
+                title: Text(p.title),
+                trailing: p == cur
+                    ? Icon(Icons.check, color: p.primary)
+                    : null,
+                onTap: () {
+                  ThemeController.set(p);
+                  Navigator.pop(ctx);
+                  if (mounted) setState(() {});
+                },
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _chooseSubgroup() async {
@@ -300,6 +352,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
+          _tile(Icons.palette_outlined, 'Оформление',
+              subtitle: ThemeController.current.value.title,
+              onTap: _chooseTheme),
           _tile(_teacher != null ? Icons.person : Icons.school, 'Режим',
               subtitle: _teacher != null
                   ? 'Преподаватель · ${Profile.short(_teacher!)}'
@@ -361,6 +416,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _tile(Icons.dashboard_customize, 'Добавить виджет на рабочий стол',
               subtitle: 'Пары на ближайший день — 2×2 или 4×2',
               onTap: _addWidget),
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: SwitchListTile(
+                secondary: const Icon(Icons.science_outlined,
+                    color: AppColors.primary),
+                title: const Text('Бета-обновления',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: const Text('Получать ранние тестовые сборки',
+                    style: TextStyle(color: AppColors.textDim, fontSize: 12)),
+                value: _beta,
+                activeColor: AppColors.primary,
+                onChanged: (v) async {
+                  await UpdateService.setBetaEnabled(v);
+                  setState(() => _beta = v);
+                },
+              ),
+            ),
+          ),
           _tile(Icons.system_update, 'Проверить обновление',
               subtitle: 'Свежая версия приложения', onTap: _checkUpdate),
           _tile(Icons.smart_toy_outlined, 'Telegram-бот расписания',

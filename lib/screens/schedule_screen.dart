@@ -6,6 +6,7 @@ import '../widgets.dart';
 import '../services/widget_service.dart';
 import '../errors.dart';
 import '../services/profile.dart';
+import '../services/favorites.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
@@ -124,6 +125,23 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       appBar: AppBar(
         title: const Text('Расписание'),
         actions: [
+          if (_teacher != null || _selected != null)
+            ValueListenableBuilder<List<FavItem>>(
+              valueListenable: FavoritesService.items,
+              builder: (_, __, ___) {
+                final isT = _teacher != null;
+                final key = isT ? _teacher! : _selected!;
+                final fav = FavoritesService.isFav(isT, key);
+                return IconButton(
+                  tooltip: fav ? 'Убрать из избранного' : 'В избранное',
+                  icon: Icon(
+                    fav ? Icons.star_rounded : Icons.star_outline_rounded,
+                    color: fav ? AppColors.yellow : null,
+                  ),
+                  onPressed: () => FavoritesService.toggle(isT, key),
+                );
+              },
+            ),
           if (_teacher != null)
             TextButton.icon(
               onPressed: () async {
@@ -143,7 +161,48 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             ),
         ],
       ),
-      body: _body(),
+      body: Column(
+        children: [
+          _favBar(),
+          Expanded(child: _body()),
+        ],
+      ),
+    );
+  }
+
+  Widget _favBar() {
+    return ValueListenableBuilder<List<FavItem>>(
+      valueListenable: FavoritesService.items,
+      builder: (_, list, __) {
+        if (list.isEmpty) return const SizedBox.shrink();
+        return SizedBox(
+          height: 44,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            itemCount: list.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 6),
+            itemBuilder: (_, i) {
+              final f = list[i];
+              final active = f.isTeacher
+                  ? _teacher == f.name
+                  : (_teacher == null && _selected == f.name);
+              return ChoiceChip(
+                label: Text('${f.isTeacher ? '👩‍🏫 ' : ''}${f.label}'),
+                selected: active,
+                onSelected: (_) async {
+                  if (f.isTeacher) {
+                    await Profile.setTeacher(f.name);
+                  } else {
+                    await Profile.setTeacher(null);
+                    await Profile.setGroup(f.name);
+                  }
+                },
+              );
+            },
+          ),
+        );
+      },
     );
   }
 

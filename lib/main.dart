@@ -12,6 +12,7 @@ import 'screens/settings_screen.dart';
 import 'services/update_flow.dart';
 import 'services/exact_alarm_prompt.dart';
 import 'services/notif_service.dart';
+import 'services/favorites.dart';
 import 'api.dart';
 import 'games/games_api.dart';
 import 'games/durak/cards.dart';
@@ -19,6 +20,8 @@ import 'games/durak/cards.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerCardLicense();
+  await ThemeController.load();
+  await FavoritesService.load();
   runApp(const ScheduleApp());
   // уведомления об изменениях расписания (не блокируем запуск)
   NotifService.init().catchError((_) {});
@@ -31,12 +34,15 @@ class ScheduleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Расписание КОГПК',
-      debugShowCheckedModeBanner: false,
-      navigatorKey: NotifService.navKey,
-      theme: buildTheme(),
-      home: const RootScreen(),
+    return ValueListenableBuilder<AppThemePreset>(
+      valueListenable: ThemeController.current,
+      builder: (_, preset, __) => MaterialApp(
+        title: 'Расписание КОГПК',
+        debugShowCheckedModeBanner: false,
+        navigatorKey: NotifService.navKey,
+        theme: buildTheme(preset),
+        home: const RootScreen(),
+      ),
     );
   }
 }

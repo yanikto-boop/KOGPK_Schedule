@@ -36,6 +36,9 @@ class _HomeScreenState extends State<HomeScreen>
     WidgetsBinding.instance.addObserver(this);
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
+      }
       final now = DateTime.now();
       // полночь или кончились пары показанного дня — пора показать следующий
       final rolled = !DateUtils.isSameDay(_now, now) ||
@@ -43,6 +46,7 @@ class _HomeScreenState extends State<HomeScreen>
               _today.isNotEmpty &&
               !_now.isAfter(_today.last.end) &&
               now.isAfter(_today.last.end));
+      if (!rolled && (_today.isEmpty || _dayLabel != null)) return;
       setState(() => _now = now);
       if (rolled) _load(silent: true);
     });

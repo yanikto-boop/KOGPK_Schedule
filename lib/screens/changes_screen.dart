@@ -462,17 +462,35 @@ class _ChangesScreenState extends State<ChangesScreen> {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(v(f.before),
-                          style: const TextStyle(
-                              fontSize: 13,
-                              height: 1.25,
-                              color: AppColors.textDim,
-                              decoration: TextDecoration.lineThrough)),
-                      Text(v(f.after),
-                          style: const TextStyle(
-                              fontSize: 14,
-                              height: 1.25,
-                              fontWeight: FontWeight.w600)),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.red.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(v(f.before),
+                            style: const TextStyle(
+                                fontSize: 12.5,
+                                height: 1.25,
+                                color: AppColors.red,
+                                decoration: TextDecoration.lineThrough)),
+                      ),
+                      const SizedBox(height: 3),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.green.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(v(f.after),
+                            style: const TextStyle(
+                                fontSize: 13.5,
+                                height: 1.25,
+                                color: AppColors.green,
+                                fontWeight: FontWeight.w600)),
+                      ),
                     ],
                   ),
           ),
