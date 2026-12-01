@@ -71,10 +71,10 @@ class _RoomsScreenState extends State<RoomsScreen> {
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.border)),
+                    borderSide: BorderSide(color: AppColors.border)),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.border)),
+                    borderSide: BorderSide(color: AppColors.border)),
               ),
             ),
           ),
@@ -107,7 +107,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
         onSelected: (_) => setState(() => _floor = floor),
         selectedColor: AppColors.primary.withValues(alpha: 0.25),
         backgroundColor: AppColors.surface,
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
         labelStyle: TextStyle(
             fontSize: 13,
             color: selected ? AppColors.primary : AppColors.text),
@@ -136,19 +136,19 @@ class _RoomsScreenState extends State<RoomsScreen> {
             child: ListTile(
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: AppColors.border)),
+                  side: BorderSide(color: AppColors.border)),
               leading: CircleAvatar(
                 backgroundColor: AppColors.primary.withValues(alpha: 0.15),
                 child: Text(number,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
                         fontSize: 13)),
               ),
               title: Text(room.name, style: const TextStyle(fontSize: 14.5)),
               subtitle: Text(room.floorLabel,
-                  style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
-              trailing: const Icon(Icons.chevron_right, color: AppColors.textDim),
+                  style: TextStyle(color: AppColors.textDim, fontSize: 12)),
+              trailing: Icon(Icons.chevron_right, color: AppColors.textDim),
               onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -167,12 +167,12 @@ class _RoomsScreenState extends State<RoomsScreen> {
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
               side: BorderSide(color: AppColors.green.withValues(alpha: 0.4))),
-          leading: const Icon(Icons.meeting_room, color: AppColors.green),
+          leading: Icon(Icons.meeting_room, color: AppColors.green),
           title: const Text('Свободные сейчас',
               style: TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: const Text('Какие кабинеты не заняты на этой паре',
+          subtitle: Text('Какие кабинеты не заняты на этой паре',
               style: TextStyle(color: AppColors.textDim, fontSize: 12)),
-          trailing: const Icon(Icons.chevron_right, color: AppColors.textDim),
+          trailing: Icon(Icons.chevron_right, color: AppColors.textDim),
           onTap: () => Navigator.push(context,
               MaterialPageRoute(builder: (_) => const FreeRoomsScreen())),
         ),
@@ -302,7 +302,7 @@ class _FreeRoomsScreenState extends State<FreeRoomsScreen> {
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
         children: [
           Text(d.title!,
-              style: const TextStyle(color: AppColors.textDim, fontSize: 13)),
+              style: TextStyle(color: AppColors.textDim, fontSize: 13)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -315,7 +315,7 @@ class _FreeRoomsScreenState extends State<FreeRoomsScreen> {
                   onSelected: (_) => _pick(p.num),
                   selectedColor: AppColors.primary.withValues(alpha: 0.25),
                   backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.border),
+                  side: BorderSide(color: AppColors.border),
                 ),
             ],
           ),
@@ -331,10 +331,10 @@ class _FreeRoomsScreenState extends State<FreeRoomsScreen> {
             ),
             const SizedBox(height: 4),
             Text('Свободно ${d.free.length}, занято ${d.busy}',
-                style: const TextStyle(color: AppColors.textDim, fontSize: 12.5)),
+                style: TextStyle(color: AppColors.textDim, fontSize: 12.5)),
             const SizedBox(height: 10),
             if (d.free.isEmpty)
-              const Text('Свободных кабинетов нет',
+              Text('Свободных кабинетов нет',
                   style: TextStyle(color: AppColors.textDim))
             else
               for (final r in d.free)
@@ -346,11 +346,11 @@ class _FreeRoomsScreenState extends State<FreeRoomsScreen> {
                     child: ListTile(
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: AppColors.border)),
-                      leading: const Icon(Icons.check_circle_outline,
+                          side: BorderSide(color: AppColors.border)),
+                      leading: Icon(Icons.check_circle_outline,
                           color: AppColors.green),
                       title: Text(r, style: const TextStyle(fontSize: 14.5)),
-                      trailing: const Icon(Icons.chevron_right,
+                      trailing: Icon(Icons.chevron_right,
                           color: AppColors.textDim),
                       onTap: () => Navigator.push(
                           context,
@@ -360,7 +360,7 @@ class _FreeRoomsScreenState extends State<FreeRoomsScreen> {
                   ),
                 ),
             const SizedBox(height: 8),
-            const Text('Кабинеты СОШ №10 не учитываются.',
+            Text('Кабинеты СОШ №10 не учитываются.',
                 style: TextStyle(color: AppColors.textDim, fontSize: 12)),
           ],
         ],

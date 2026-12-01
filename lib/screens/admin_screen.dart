@@ -194,7 +194,7 @@ class _AdminScreenState extends State<AdminScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(k, style: const TextStyle(color: AppColors.textDim)),
+            Text(k, style: TextStyle(color: AppColors.textDim)),
             Text(v,
                 style: TextStyle(
                     fontWeight: FontWeight.w600,

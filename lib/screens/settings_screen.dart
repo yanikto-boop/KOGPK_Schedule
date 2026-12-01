@@ -81,7 +81,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: const Text('Я студент'),
               subtitle: const Text('Расписание группы'),
               trailing: _teacher == null
-                  ? const Icon(Icons.check, color: AppColors.primary)
+                  ? Icon(Icons.check, color: AppColors.primary)
                   : null,
               onTap: () => Navigator.pop(ctx, false),
             ),
@@ -90,7 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: const Text('Я преподаватель'),
               subtitle: const Text('Свои пары и время до них везде в приложении'),
               trailing: _teacher != null
-                  ? const Icon(Icons.check, color: AppColors.primary)
+                  ? Icon(Icons.check, color: AppColors.primary)
                   : null,
               onTap: () => Navigator.pop(ctx, true),
             ),
@@ -168,7 +168,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 12),
             const Text('Моя подгруппа',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(20, 6, 20, 4),
               child: Text(
                   'Пары другой подгруппы пропадут из расписания, Главной, '
@@ -184,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ListTile(
                 title: Text(t),
                 trailing: _subgroup == v
-                    ? const Icon(Icons.check, color: AppColors.primary)
+                    ? Icon(Icons.check, color: AppColors.primary)
                     : null,
                 onTap: () => Navigator.pop(ctx, v),
               ),
@@ -290,7 +290,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 8),
               ListTile(
-                leading: const Icon(Icons.crop_square, color: AppColors.primary),
+                leading: Icon(Icons.crop_square, color: AppColors.primary),
                 title: const Text('Компактный 2×2'),
                 subtitle: const Text('Пары на ближайший день'),
                 onTap: () {
@@ -300,7 +300,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               ListTile(
                 leading:
-                    const Icon(Icons.crop_16_9, color: AppColors.primary),
+                    Icon(Icons.crop_16_9, color: AppColors.primary),
                 title: const Text('Широкий 4×2'),
                 subtitle: const Text('Расширенный список пар'),
                 onTap: () {
@@ -309,7 +309,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.timer_outlined,
+                leading: Icon(Icons.timer_outlined,
                     color: AppColors.primary),
                 title: const Text('Таймер 2×1'),
                 subtitle: const Text('Сколько до конца половины или перерыва'),
@@ -319,7 +319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.av_timer, color: AppColors.primary),
+                leading: Icon(Icons.av_timer, color: AppColors.primary),
                 title: const Text('Таймер 2×2'),
                 subtitle: const Text('Отсчёт и текущая пара с кабинетом'),
                 onTap: () {
@@ -329,7 +329,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               ListTile(
                 leading:
-                    const Icon(Icons.directions_bus, color: AppColors.primary),
+                    Icon(Icons.directions_bus, color: AppColors.primary),
                 title: const Text('Автобус 3×2'),
                 subtitle: const Text('Прибытие на избранную остановку'),
                 onTap: () {
@@ -383,10 +383,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               type: MaterialType.transparency,
               child: SwitchListTile(
               secondary:
-                  const Icon(Icons.notifications_active, color: AppColors.primary),
+                  Icon(Icons.notifications_active, color: AppColors.primary),
               title: const Text('Уведомления об изменениях',
                   style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: const Text('Пуш, когда в расписании что-то поменялось',
+              subtitle: Text('Пуш, когда в расписании что-то поменялось',
                   style: TextStyle(color: AppColors.textDim, fontSize: 12)),
               value: _notif,
               activeColor: AppColors.primary,
@@ -426,11 +426,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Material(
               type: MaterialType.transparency,
               child: SwitchListTile(
-                secondary: const Icon(Icons.science_outlined,
+                secondary: Icon(Icons.science_outlined,
                     color: AppColors.primary),
                 title: const Text('Бета-обновления',
                     style: TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: const Text('Получать ранние тестовые сборки',
+                subtitle: Text('Получать ранние тестовые сборки',
                     style: TextStyle(color: AppColors.textDim, fontSize: 12)),
                 value: _beta,
                 activeColor: AppColors.primary,
@@ -459,13 +459,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.all(12),
                 child: Column(
                   children: [
-                    const Icon(Icons.school, color: AppColors.textDim, size: 32),
+                    Icon(Icons.school, color: AppColors.textDim, size: 32),
                     const SizedBox(height: 8),
-                    const Text('Расписание КОГПК',
+                    Text('Расписание КОГПК',
                         style: TextStyle(color: AppColors.textDim)),
                     const SizedBox(height: 4),
                     Text('Версия $_version',
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: AppColors.textDim, fontSize: 12)),
                   ],
                 ),
@@ -494,9 +494,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
           subtitle: subtitle != null
               ? Text(subtitle,
-                  style: const TextStyle(color: AppColors.textDim, fontSize: 12))
+                  style: TextStyle(color: AppColors.textDim, fontSize: 12))
               : null,
-          trailing: const Icon(Icons.chevron_right, color: AppColors.textDim),
+          trailing: Icon(Icons.chevron_right, color: AppColors.textDim),
           onTap: onTap,
         ),
       ),

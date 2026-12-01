@@ -860,13 +860,13 @@ class _DurakTableScreenState extends State<DurakTableScreen> with SingleTickerPr
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           if (loser != null && loser != me)
-            Text('Дурак: ${res['loser_nick']}', style: const TextStyle(color: AppColors.textDim)),
+            Text('Дурак: ${res['loser_nick']}', style: TextStyle(color: AppColors.textDim)),
           const SizedBox(height: 16),
           if (full)
             FilledButton(
                 onPressed: meReady ? null : c.ready, child: Text('Ещё раз ($ready/${seats.length})'))
           else
-            const Text('Кто-то вышел — ждём нового игрока', style: TextStyle(color: AppColors.textDim)),
+            Text('Кто-то вышел — ждём нового игрока', style: TextStyle(color: AppColors.textDim)),
           TextButton(onPressed: c.leave, child: const Text('Выйти')),
         ]),
       ),

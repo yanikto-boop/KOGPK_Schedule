@@ -119,7 +119,7 @@ class UpdateBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
               child: Row(children: [
-                const Icon(Icons.system_update, size: 18, color: AppColors.primary),
+                Icon(Icons.system_update, size: 18, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
                 if (action != null)

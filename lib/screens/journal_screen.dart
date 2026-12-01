@@ -104,10 +104,10 @@ class _JournalScreenState extends State<JournalScreen> {
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.border)),
+                          borderSide: BorderSide(color: AppColors.border)),
                       enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.border)),
+                          borderSide: BorderSide(color: AppColors.border)),
                     ),
                   ),
                 ),
@@ -174,7 +174,7 @@ class _JournalScreenState extends State<JournalScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.school, color: AppColors.primary),
+              Icon(Icons.school, color: AppColors.primary),
               const SizedBox(width: 8),
               Text('Зачётка ${d.ticketId}',
                   style: const TextStyle(
@@ -195,7 +195,7 @@ class _JournalScreenState extends State<JournalScreen> {
           if (updated.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text('Обновлено $updated',
-                style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
+                style: TextStyle(color: AppColors.textDim, fontSize: 12)),
           ],
         ],
       ),
@@ -217,11 +217,11 @@ class _JournalScreenState extends State<JournalScreen> {
               child: Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: AppColors.textDim, fontSize: 12)),
             ),
             if (onTap != null)
-              const Icon(Icons.chevron_right,
+              Icon(Icons.chevron_right,
                   size: 15, color: AppColors.textDim),
           ],
         ),
@@ -270,7 +270,7 @@ class _SubjectCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -282,7 +282,7 @@ class _SubjectCard extends StatelessWidget {
                     const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
             subtitle: Text.rich(
               TextSpan(
-                style: const TextStyle(color: AppColors.textDim, fontSize: 12),
+                style: TextStyle(color: AppColors.textDim, fontSize: 12),
                 children: [
                   TextSpan(
                       text: subject.gradeCount > 0
@@ -291,7 +291,7 @@ class _SubjectCard extends StatelessWidget {
                   if (subject.missed > 0)
                     TextSpan(
                         text: '  •  пропусков: ${subject.missed}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: AppColors.red,
                             fontWeight: FontWeight.w600)),
                 ],
@@ -311,10 +311,10 @@ class _SubjectCard extends StatelessWidget {
                             color: _gradeColor(subject.avg.round().toString()),
                             fontWeight: FontWeight.w700)),
                   )
-                : const Icon(Icons.expand_more, color: AppColors.textDim),
+                : Icon(Icons.expand_more, color: AppColors.textDim),
             children: rows.isEmpty
                 ? [
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
                       child: Text('Оценок пока нет',
                           style: TextStyle(color: AppColors.textDim)),
@@ -359,7 +359,7 @@ class _SubjectCard extends StatelessWidget {
                   Text(e.homework,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.textDim, fontSize: 11.5)),
               ],
             ),

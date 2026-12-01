@@ -88,17 +88,17 @@ class _BusMapScreenState extends State<BusMapScreen> {
             : 'Карта транспорта'),
       ),
       body: _loading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: AppColors.primary))
           : _error != null
               ? Center(
                   child: Text(_error!,
-                      style: const TextStyle(color: AppColors.textDim)))
+                      style: TextStyle(color: AppColors.textDim)))
               : _buildMap(),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.surface,
         onPressed: () => _map.move(_center, 13),
-        child: const Icon(Icons.my_location, color: AppColors.primary),
+        child: Icon(Icons.my_location, color: AppColors.primary),
       ),
     );
   }
@@ -137,7 +137,7 @@ class _BusMapScreenState extends State<BusMapScreen> {
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.primary, width: 2),
                     ),
-                    child: const Icon(Icons.circle,
+                    child: Icon(Icons.circle,
                         size: 6, color: AppColors.primary),
                   ),
                 ),
@@ -155,7 +155,7 @@ class _BusMapScreenState extends State<BusMapScreen> {
                     children: [
                       Transform.rotate(
                         angle: (v.dir - 90) * 3.14159 / 180,
-                        child: const Icon(Icons.navigation,
+                        child: Icon(Icons.navigation,
                             color: AppColors.green, size: 30),
                       ),
                       Container(
@@ -230,19 +230,19 @@ class _StationSheetState extends State<_StationSheet> {
                   const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
           if (widget.station.descr.isNotEmpty)
             Text(widget.station.descr,
-                style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
+                style: TextStyle(color: AppColors.textDim, fontSize: 12)),
           const SizedBox(height: 12),
           if (_error != null)
             Text('Не удалось загрузить прибытия',
-                style: const TextStyle(color: AppColors.textDim))
+                style: TextStyle(color: AppColors.textDim))
           else if (_items == null)
-            const Center(
+            Center(
                 child: Padding(
               padding: EdgeInsets.all(16),
               child: CircularProgressIndicator(color: AppColors.primary),
             ))
           else if (_items!.isEmpty)
-            const Text('Сейчас автобусов в пути нет',
+            Text('Сейчас автобусов в пути нет',
                 style: TextStyle(color: AppColors.textDim))
           else
             ..._items!.map((f) => Padding(
@@ -258,7 +258,7 @@ class _StationSheetState extends State<_StationSheet> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(f.routeNum,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w800)),
                       ),

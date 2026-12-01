@@ -101,9 +101,9 @@ class _DurakLobbyScreenState extends State<DurakLobbyScreen> {
         label: const Text('Создать'),
       ),
       body: !c.connected
-          ? const Center(child: Text('Подключаюсь…', style: TextStyle(color: AppColors.textDim)))
+          ? Center(child: Text('Подключаюсь…', style: TextStyle(color: AppColors.textDim)))
           : rooms.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text('Открытых комнат нет.\nСоздайте свою — и позовите одногруппников!',
@@ -132,15 +132,15 @@ class _DurakLobbyScreenState extends State<DurakLobbyScreen> {
       child: ListTile(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: AppColors.border)),
+            side: BorderSide(color: AppColors.border)),
         title: Text('${r['owner']} · ${players.length}/$max',
             style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text('${rulesLabel(rules)}\n${players.join(', ')}',
-            style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
+            style: TextStyle(color: AppColors.textDim, fontSize: 12)),
         isThreeLine: true,
         trailing: waiting
             ? FilledButton(onPressed: () => c.join(r['id'] as String), child: const Text('Играть'))
-            : const Text('идёт игра', style: TextStyle(color: AppColors.textDim, fontSize: 12)),
+            : Text('идёт игра', style: TextStyle(color: AppColors.textDim, fontSize: 12)),
       ),
     );
   }
@@ -172,7 +172,7 @@ class _CreateSheetState extends State<_CreateSheet> {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: 14),
-            const Text('Колода', style: TextStyle(color: AppColors.textDim)),
+            Text('Колода', style: TextStyle(color: AppColors.textDim)),
             const SizedBox(height: 6),
             SegmentedButton<int>(
               segments: const [
@@ -184,7 +184,7 @@ class _CreateSheetState extends State<_CreateSheet> {
               onSelectionChanged: (s) => setState(() => deck = s.first),
             ),
             const SizedBox(height: 12),
-            Text('Игроков: $players', style: const TextStyle(color: AppColors.textDim)),
+            Text('Игроков: $players', style: TextStyle(color: AppColors.textDim)),
             Slider(
               value: players.toDouble(),
               min: 2,
@@ -213,7 +213,7 @@ class _CreateSheetState extends State<_CreateSheet> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Только по коду'),
-              subtitle: const Text('Комнаты не будет в общем списке',
+              subtitle: Text('Комнаты не будет в общем списке',
                   style: TextStyle(color: AppColors.textDim, fontSize: 12)),
               value: private,
               onChanged: (v) => setState(() => private = v),

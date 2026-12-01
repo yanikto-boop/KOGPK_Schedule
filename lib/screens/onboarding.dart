@@ -154,7 +154,7 @@ class _OnboardingOverlayState extends State<OnboardingOverlay> {
           ),
           const SizedBox(height: 12),
           Text(step.desc,
-              style: const TextStyle(
+              style: TextStyle(
                   color: AppColors.textDim, fontSize: 14, height: 1.35)),
           const SizedBox(height: 16),
           Row(

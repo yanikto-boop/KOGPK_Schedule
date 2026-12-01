@@ -30,7 +30,7 @@ class ExactAlarmPrompt {
         builder: (ctx) => AlertDialog(
           backgroundColor: AppColors.surface,
           title: const Text('Точный таймер в виджете'),
-          content: const Text(
+          content: Text(
               'Чтобы виджет переключался ровно по звонку — с «до конца '
               'половины» на «перерыв» и дальше, — разреши приложению '
               'будильники и напоминания.\n\n'

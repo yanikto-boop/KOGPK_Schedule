@@ -46,7 +46,7 @@ class AttendanceScreen extends StatelessWidget {
           else if (withMisses.isEmpty)
             const _Note('Ни одного пропуска. Красава 🎉')
           else ...[
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(left: 4, bottom: 8),
               child: Text('ГДЕ ПРОПУСКИ',
                   style: TextStyle(
@@ -89,7 +89,7 @@ class AttendanceScreen extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       color: color)),
               const SizedBox(width: 10),
-              const Flexible(
+              Flexible(
                 child: Padding(
                   padding: EdgeInsets.only(bottom: 6),
                   child: Text('посещаемость',
@@ -130,7 +130,7 @@ class AttendanceScreen extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 20, fontWeight: FontWeight.w800, color: color)),
             Text(label,
-                style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
+                style: TextStyle(color: AppColors.textDim, fontSize: 12)),
           ],
         ),
       );
@@ -152,7 +152,7 @@ class _SubjectMisses extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -171,7 +171,7 @@ class _SubjectMisses extends StatelessWidget {
                       '${subject.missed} '
                       '${AttendanceScreen.missWord(subject.missed)} '
                       'из ${subject.marked} занятий',
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.textDim, fontSize: 12)),
                   const SizedBox(height: 6),
                   ClipRRect(
@@ -193,7 +193,7 @@ class _SubjectMisses extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text('${subject.missed}',
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: AppColors.red, fontWeight: FontWeight.w700)),
             ),
             children: subject.misses.map((e) => _missRow(e)).toList(),
@@ -207,7 +207,7 @@ class _SubjectMisses extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(
           children: [
-            const Icon(Icons.cancel, size: 15, color: AppColors.red),
+            Icon(Icons.cancel, size: 15, color: AppColors.red),
             const SizedBox(width: 8),
             Expanded(
               child:
@@ -216,7 +216,7 @@ class _SubjectMisses extends StatelessWidget {
             if (e.grade.isNotEmpty)
               Text('оценка ${e.grade}',
                   style:
-                      const TextStyle(color: AppColors.textDim, fontSize: 12)),
+                      TextStyle(color: AppColors.textDim, fontSize: 12)),
           ],
         ),
       );
@@ -235,6 +235,6 @@ class _Note extends StatelessWidget {
           border: Border.all(color: AppColors.border),
         ),
         child: Text(text,
-            style: const TextStyle(color: AppColors.textDim, height: 1.4)),
+            style: TextStyle(color: AppColors.textDim, height: 1.4)),
       );
 }

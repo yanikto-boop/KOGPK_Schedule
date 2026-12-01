@@ -58,7 +58,7 @@ class CardGamesScreen extends StatelessWidget {
           subtitle: 'Соло против дилера или стол до 5 игроков · игровые фишки',
           onTap: () => _openCasino(context, 'bj'),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
           child: Text(
               'Фишки в покере и блэкджеке — игровые, настоящих денег нет. Если фишки закончились, раз в день '
@@ -78,11 +78,11 @@ Widget _gameCard({required IconData icon, required String title, required String
         borderRadius: BorderRadius.circular(14),
         child: ListTile(
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.border)),
+              borderRadius: BorderRadius.circular(14), side: BorderSide(color: AppColors.border)),
           leading: Icon(icon, color: AppColors.primary),
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
-          trailing: const Icon(Icons.chevron_right, color: AppColors.textDim),
+          subtitle: Text(subtitle, style: TextStyle(color: AppColors.textDim, fontSize: 12)),
+          trailing: Icon(Icons.chevron_right, color: AppColors.textDim),
           onTap: onTap,
         ),
       ),
@@ -143,7 +143,7 @@ class BoredStrip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(left: 4, bottom: 6),
           child: Text('Если скучно на парах', style: TextStyle(color: AppColors.textDim, fontSize: 13)),
         ),
@@ -221,7 +221,7 @@ class _GroupTagDialogState extends State<GroupTagDialog> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(_error!, style: const TextStyle(color: AppColors.textDim)),
+              child: Text(_error!, style: TextStyle(color: AppColors.textDim)),
             ),
           ListTile(
             dense: true,
@@ -238,7 +238,7 @@ class _GroupTagDialogState extends State<GroupTagDialog> {
                         dense: true,
                         enabled: !_busy,
                         title: Text(g.name == _mine ? '${g.name} · моя' : g.name),
-                        trailing: g.name == GamesApi.groupTag ? const Icon(Icons.check, color: AppColors.primary) : null,
+                        trailing: g.name == GamesApi.groupTag ? Icon(Icons.check, color: AppColors.primary) : null,
                         onTap: () => _pick(g.name),
                       ),
                   ]),
@@ -351,11 +351,11 @@ class _GamesScreenState extends State<GamesScreen> {
           borderRadius: BorderRadius.circular(14),
           child: ListTile(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.border)),
+                borderRadius: BorderRadius.circular(14), side: BorderSide(color: AppColors.border)),
             leading: Icon(icon, color: AppColors.primary),
             title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
-            trailing: const Icon(Icons.chevron_right, color: AppColors.textDim),
+            subtitle: Text(subtitle, style: TextStyle(color: AppColors.textDim, fontSize: 12)),
+            trailing: Icon(Icons.chevron_right, color: AppColors.textDim),
             onTap: onTap,
           ),
         ),
@@ -409,7 +409,7 @@ class _NickDialogState extends State<NickDialog> {
           decoration: InputDecoration(hintText: 'От 3 до 16 символов', errorText: _error),
           onSubmitted: (_) => _save(),
         ),
-        const Text('Ник уникальный: «Вася», «Vasya» и «ВАСЯ» считаются одним.',
+        Text('Ник уникальный: «Вася», «Vasya» и «ВАСЯ» считаются одним.',
             style: TextStyle(color: AppColors.textDim, fontSize: 12)),
       ]),
       actions: [
@@ -472,12 +472,12 @@ class _BoardState extends State<_Board> {
       future: _f,
       builder: (_, s) {
         if (s.hasError) {
-          return Center(child: Text('${s.error}', style: const TextStyle(color: AppColors.textDim)));
+          return Center(child: Text('${s.error}', style: TextStyle(color: AppColors.textDim)));
         }
         if (!s.hasData) return const Center(child: CircularProgressIndicator());
         final b = s.data!;
         if (b.top.isEmpty) {
-          return const Center(child: Text('Пока пусто — будьте первым!', style: TextStyle(color: AppColors.textDim)));
+          return Center(child: Text('Пока пусто — будьте первым!', style: TextStyle(color: AppColors.textDim)));
         }
         final mineOutside = b.me != null && !b.top.any((r) => r.me);
         return RefreshIndicator(
@@ -487,7 +487,7 @@ class _BoardState extends State<_Board> {
           },
           child: ListView(padding: const EdgeInsets.all(12), children: [
             if (b.offline)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 8),
                 child: Text('Нет сети — показана сохранённая таблица',
                     textAlign: TextAlign.center, style: TextStyle(color: AppColors.textDim)),
@@ -548,7 +548,7 @@ class _BoardState extends State<_Board> {
               ),
           ]),
         ),
-        Text(widget.value(r), style: const TextStyle(color: AppColors.textDim)),
+        Text(widget.value(r), style: TextStyle(color: AppColors.textDim)),
       ]),
     );
   }

@@ -132,7 +132,7 @@ class _RootScreenState extends State<RootScreen>
                   color: AppColors.surface,
                   padding: EdgeInsets.fromLTRB(
                       12, MediaQuery.of(context).padding.top + 6, 12, 6),
-                  child: const Text('Нет сети — показаны сохранённые данные',
+                  child: Text('Нет сети — показаны сохранённые данные',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.textDim, fontSize: 12)),
                 ),
@@ -145,14 +145,14 @@ class _RootScreenState extends State<RootScreen>
           backgroundColor: AppColors.surface,
           indicatorColor: AppColors.primary.withValues(alpha: 0.20),
           labelTextStyle: WidgetStateProperty.all(
-            const TextStyle(fontSize: 12, color: AppColors.textDim),
+            TextStyle(fontSize: 12, color: AppColors.textDim),
           ),
         ),
         child: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (i) => setState(() => _index = i),
           height: 64,
-          destinations: const [
+          destinations: [
             NavigationDestination(
                 icon: Icon(Icons.calendar_month_outlined),
                 selectedIcon: Icon(Icons.calendar_month, color: AppColors.primary),

@@ -188,7 +188,7 @@ class _ChangesScreenState extends State<ChangesScreen> {
               padding: const EdgeInsets.only(right: 12),
               child: Center(
                   child: Text(_group!,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700))),
             ),
@@ -213,7 +213,7 @@ class _ChangesScreenState extends State<ChangesScreen> {
         color: AppColors.primary,
         backgroundColor: AppColors.surface,
         onRefresh: _load,
-        child: ListView(children: const [
+        child: ListView(children: [
           SizedBox(height: 120),
           Icon(Icons.check_circle_outline, size: 56, color: AppColors.green),
           SizedBox(height: 12),
@@ -228,7 +228,7 @@ class _ChangesScreenState extends State<ChangesScreen> {
     final day = _days[_sel.clamp(0, _days.length - 1)];
     return Column(
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
           child: Align(
             alignment: Alignment.centerLeft,
@@ -393,14 +393,14 @@ class _ChangesScreenState extends State<ChangesScreen> {
                     const Spacer(),
                     if (found.isNotEmpty)
                       Text(found,
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: AppColors.textDim, fontSize: 11)),
                   ],
                 ),
                 if (c.pairTime.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(_time(c.pairTime),
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.textDim, fontSize: 12)),
                 ],
                 const SizedBox(height: 4),
@@ -470,7 +470,7 @@ class _ChangesScreenState extends State<ChangesScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(v(f.before),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 12.5,
                                 height: 1.25,
                                 color: AppColors.red,
@@ -485,7 +485,7 @@ class _ChangesScreenState extends State<ChangesScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(v(f.after),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 13.5,
                                 height: 1.25,
                                 color: AppColors.green,

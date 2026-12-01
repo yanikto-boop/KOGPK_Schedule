@@ -25,7 +25,7 @@ class TransportScreen extends StatelessWidget {
                   MaterialPageRoute(builder: (_) => const BusMapScreen())),
             ),
           ],
-          bottom: const TabBar(
+          bottom: TabBar(
             indicatorColor: AppColors.primary,
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.textDim,
@@ -121,10 +121,10 @@ class _StationsTabState extends State<_StationsTab>
               fillColor: AppColors.surface,
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border)),
+                  borderSide: BorderSide(color: AppColors.border)),
               enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border)),
+                  borderSide: BorderSide(color: AppColors.border)),
             ),
           ),
         ),
@@ -158,9 +158,9 @@ class _StationsTabState extends State<_StationsTab>
           title: Text(s.name, style: const TextStyle(fontSize: 14.5)),
           subtitle: s.descr.isNotEmpty
               ? Text(s.descr,
-                  style: const TextStyle(color: AppColors.textDim, fontSize: 12))
+                  style: TextStyle(color: AppColors.textDim, fontSize: 12))
               : null,
-          trailing: const Icon(Icons.chevron_right, color: AppColors.textDim),
+          trailing: Icon(Icons.chevron_right, color: AppColors.textDim),
           onTap: () => _openStation(s),
         ),
       );
@@ -173,7 +173,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
         child: Text(text,
-            style: const TextStyle(
+            style: TextStyle(
                 color: AppColors.textDim,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -251,14 +251,14 @@ class _RoutesTabState extends State<_RoutesTab>
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(r.number,
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w800,
                       fontSize: 16)),
             ),
             title: Text('${r.from} → ${r.to}',
                 style: const TextStyle(fontSize: 14)),
-            trailing: const Icon(Icons.chevron_right, color: AppColors.textDim),
+            trailing: Icon(Icons.chevron_right, color: AppColors.textDim),
             onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -342,7 +342,7 @@ class _RouteStationsScreenState extends State<RouteStationsScreen> {
                         children: [
                           Column(
                             children: [
-                              const Icon(Icons.circle,
+                              Icon(Icons.circle,
                                   size: 12, color: AppColors.primary),
                               if (!last)
                                 Container(
@@ -364,14 +364,14 @@ class _RouteStationsScreenState extends State<RouteStationsScreen> {
                                           fontSize: 14.5)),
                                   if (s.descr.isNotEmpty)
                                     Text(s.descr,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             color: AppColors.textDim,
                                             fontSize: 12)),
                                 ],
                               ),
                             ),
                           ),
-                          const Icon(Icons.chevron_right,
+                          Icon(Icons.chevron_right,
                               color: AppColors.textDim, size: 18),
                         ],
                       ),
@@ -490,7 +490,7 @@ class _StationForecastScreenState extends State<StationForecastScreen> {
 
   Widget _body() {
     if (_loading) {
-      return const Center(
+      return Center(
           child: CircularProgressIndicator(color: AppColors.primary));
     }
     if (_error != null) {
@@ -506,7 +506,7 @@ class _StationForecastScreenState extends State<StationForecastScreen> {
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(widget.station.descr,
-                style: const TextStyle(color: AppColors.textDim)),
+                style: TextStyle(color: AppColors.textDim)),
           ),
         if (_items.isEmpty)
           Container(
@@ -517,7 +517,7 @@ class _StationForecastScreenState extends State<StationForecastScreen> {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.border),
             ),
-            child: const Text(
+            child: Text(
               'Сейчас нет автобусов в пути к этой остановке.\n'
               'Возможно, рейсы закончились или ещё не вышли.',
               textAlign: TextAlign.center,
@@ -532,7 +532,7 @@ class _StationForecastScreenState extends State<StationForecastScreen> {
             _updated != null
                 ? 'Обновляется автоматически • ${_hm(_updated!)}'
                 : '',
-            style: const TextStyle(color: AppColors.textDim, fontSize: 11),
+            style: TextStyle(color: AppColors.textDim, fontSize: 11),
           ),
         ),
       ],
@@ -564,7 +564,7 @@ class _StationForecastScreenState extends State<StationForecastScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(f.routeNum,
-                style: const TextStyle(
+                style: TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w800,
                     fontSize: 18)),
@@ -581,12 +581,12 @@ class _StationForecastScreenState extends State<StationForecastScreen> {
                         color: f.arriving ? AppColors.green : AppColors.text)),
                 if (f.lastStation.isNotEmpty)
                   Text('прошёл: ${f.lastStation}',
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.textDim, fontSize: 12)),
               ],
             ),
           ),
-          const Icon(Icons.directions_bus, color: AppColors.textDim),
+          Icon(Icons.directions_bus, color: AppColors.textDim),
         ],
       ),
     );

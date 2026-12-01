@@ -196,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen>
               padding: const EdgeInsets.only(right: 8),
               child: Center(
                 child: Text(_group!,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
                         fontSize: 15)),
@@ -373,14 +373,14 @@ class _HomeScreenState extends State<HomeScreen>
         children: [
           Text(label.toUpperCase(),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   color: AppColors.textDim,
                   fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
           Text(value,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 46,
                   fontWeight: FontWeight.w800,
                   height: 1.0,
@@ -388,7 +388,7 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: 8),
           Text(sub,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textDim, fontSize: 13)),
+              style: TextStyle(color: AppColors.textDim, fontSize: 13)),
         ],
       ),
     );
@@ -423,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen>
                         : '${_hm(b.start)} – ${_hm(b.end)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: AppColors.textDim, fontSize: 12)),
               ),
             ],
@@ -441,7 +441,7 @@ class _HomeScreenState extends State<HomeScreen>
                   borderRadius: BorderRadius.circular(9),
                 ),
                 child: Text(b.num,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700)),
               ),
@@ -485,7 +485,7 @@ class _HomeScreenState extends State<HomeScreen>
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
-        child: Text(text, style: const TextStyle(color: AppColors.textDim)),
+        child: Text(text, style: TextStyle(color: AppColors.textDim)),
       );
 
   Widget _meta(IconData icon, String text) => Row(
@@ -497,7 +497,7 @@ class _HomeScreenState extends State<HomeScreen>
             constraints: const BoxConstraints(maxWidth: 240),
             child: Text(text,
                 style:
-                    const TextStyle(color: AppColors.textDim, fontSize: 12.5)),
+                    TextStyle(color: AppColors.textDim, fontSize: 12.5)),
           ),
         ],
       );

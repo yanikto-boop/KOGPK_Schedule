@@ -99,7 +99,7 @@ class _PoolLobbyScreenState extends State<PoolLobbyScreen> {
         ],
       ),
       body: !c.connected
-          ? const Center(child: Text('Подключаюсь…', style: TextStyle(color: AppColors.textDim)))
+          ? Center(child: Text('Подключаюсь…', style: TextStyle(color: AppColors.textDim)))
           : RefreshIndicator(
               onRefresh: () async => c.refreshRooms(),
               child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
@@ -114,12 +114,12 @@ class _PoolLobbyScreenState extends State<PoolLobbyScreen> {
                   icon: const Icon(Icons.group_outlined),
                   label: const Padding(padding: EdgeInsets.all(12), child: Text('Создать комнату для друга')),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.fromLTRB(4, 16, 4, 6),
                   child: Text('Открытые комнаты', style: TextStyle(color: AppColors.textDim)),
                 ),
                 if (rooms.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(24),
                     child: Text('Пока никого — создайте свою и позовите одногруппников!',
                         textAlign: TextAlign.center, style: TextStyle(color: AppColors.textDim)),
@@ -138,13 +138,13 @@ class _PoolLobbyScreenState extends State<PoolLobbyScreen> {
       borderRadius: BorderRadius.circular(14),
       child: ListTile(
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.border)),
+            borderRadius: BorderRadius.circular(14), side: BorderSide(color: AppColors.border)),
         title: Text('${r['owner']} · ${players.length}/2', style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(poolModes[r['mode']] ?? '${r['mode']}',
-            style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
+            style: TextStyle(color: AppColors.textDim, fontSize: 12)),
         trailing: open
             ? FilledButton(onPressed: () => c.join(r['id'] as String), child: const Text('Играть'))
-            : const Text('идёт игра', style: TextStyle(color: AppColors.textDim, fontSize: 12)),
+            : Text('идёт игра', style: TextStyle(color: AppColors.textDim, fontSize: 12)),
       ),
     );
   }
@@ -193,10 +193,10 @@ class _CreateSheetState extends State<_CreateSheet> {
               onSelectionChanged: (s) => setState(() => mode = s.first),
             ),
             const SizedBox(height: 8),
-            Text(poolRules[mode]!, style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
+            Text(poolRules[mode]!, style: TextStyle(color: AppColors.textDim, fontSize: 12)),
             const SizedBox(height: 12),
             if (widget.bot) ...[
-              const Text('Уровень', style: TextStyle(color: AppColors.textDim)),
+              Text('Уровень', style: TextStyle(color: AppColors.textDim)),
               const SizedBox(height: 6),
               SegmentedButton<int>(
                 segments: const [
@@ -208,13 +208,13 @@ class _CreateSheetState extends State<_CreateSheet> {
                 onSelectionChanged: (s) => setState(() => level = s.first),
               ),
               const SizedBox(height: 6),
-              const Text('Игры с ботом в таблицу лидеров не идут.',
+              Text('Игры с ботом в таблицу лидеров не идут.',
                   style: TextStyle(color: AppColors.textDim, fontSize: 12)),
             ] else
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Только по коду'),
-                subtitle: const Text('Комнаты не будет в общем списке',
+                subtitle: Text('Комнаты не будет в общем списке',
                     style: TextStyle(color: AppColors.textDim, fontSize: 12)),
                 value: private,
                 onChanged: (v) => setState(() => private = v),
@@ -222,7 +222,7 @@ class _CreateSheetState extends State<_CreateSheet> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Реалистичный режим'),
-              subtitle: const Text('Без траектории и подсказок — у обоих игроков',
+              subtitle: Text('Без траектории и подсказок — у обоих игроков',
                   style: TextStyle(color: AppColors.textDim, fontSize: 12)),
               value: realistic,
               onChanged: (v) => setState(() => realistic = v),

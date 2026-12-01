@@ -221,9 +221,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.calendar_month, size: 64, color: AppColors.textDim),
+            Icon(Icons.calendar_month, size: 64, color: AppColors.textDim),
             const SizedBox(height: 16),
-            const Text('Выбери свою группу',
+            Text('Выбери свою группу',
                 style: TextStyle(fontSize: 16, color: AppColors.textDim)),
             const SizedBox(height: 20),
             FilledButton.icon(

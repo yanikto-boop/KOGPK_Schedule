@@ -103,7 +103,7 @@ class _CasinoLobbyScreenState extends State<CasinoLobbyScreen> {
         label: const Text('Создать'),
       ),
       body: !c.connected
-          ? const Center(child: Text('Подключаюсь…', style: TextStyle(color: AppColors.textDim)))
+          ? Center(child: Text('Подключаюсь…', style: TextStyle(color: AppColors.textDim)))
           : rooms.isEmpty
               ? Center(
                   child: Padding(
@@ -113,7 +113,7 @@ class _CasinoLobbyScreenState extends State<CasinoLobbyScreen> {
                           ? 'Открытых столов нет.\nСоздайте свой — можно сразу с ботами.'
                           : 'Открытых столов нет.\nСоздайте стол: соло против дилера или с друзьями.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.textDim)),
+                      style: TextStyle(color: AppColors.textDim)),
                 ))
               : RefreshIndicator(
                   onRefresh: () async => c.refreshRooms(),
@@ -136,14 +136,14 @@ class _CasinoLobbyScreenState extends State<CasinoLobbyScreen> {
       borderRadius: BorderRadius.circular(14),
       child: ListTile(
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.border)),
+            borderRadius: BorderRadius.circular(14), side: BorderSide(color: AppColors.border)),
         title: Text('${r['owner']} · ${players.length}/$max', style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(
             '${_poker ? 'Блайнды ${r['blinds']} · ' : ''}${r['status'] == 'playing' ? 'идёт раздача' : 'ждёт игроков'}\n${players.join(', ')}',
-            style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
+            style: TextStyle(color: AppColors.textDim, fontSize: 12)),
         isThreeLine: true,
         trailing: full
-            ? const Text('мест нет', style: TextStyle(color: AppColors.textDim, fontSize: 12))
+            ? Text('мест нет', style: TextStyle(color: AppColors.textDim, fontSize: 12))
             : FilledButton(onPressed: () => c.join(r['id'] as String), child: const Text('За стол')),
       ),
     );
@@ -182,11 +182,11 @@ class _PokerCreateState extends State<_PokerCreate> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('Новый стол', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: 6),
-            const Text('Техасский холдем · блайнды 10/20 · вход до 500 фишек, остаток вернётся в кошелёк',
+            Text('Техасский холдем · блайнды 10/20 · вход до 500 фишек, остаток вернётся в кошелёк',
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textDim, fontSize: 12)),
             const SizedBox(height: 14),
             Text(bots == 0 ? 'Боты: без ботов (ждать игроков)' : 'Ботов за столом: $bots',
-                style: const TextStyle(color: AppColors.textDim)),
+                style: TextStyle(color: AppColors.textDim)),
             Slider(
               value: bots.toDouble(),
               min: 0,
@@ -198,7 +198,7 @@ class _PokerCreateState extends State<_PokerCreate> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Только по коду'),
-              subtitle: const Text('Стола не будет в общем списке (с ботами — всегда)',
+              subtitle: Text('Стола не будет в общем списке (с ботами — всегда)',
                   style: TextStyle(color: AppColors.textDim, fontSize: 12)),
               value: private || bots > 0,
               onChanged: bots > 0 ? null : (v) => setState(() => private = v),
@@ -231,7 +231,7 @@ class _BjCreateState extends State<_BjCreate> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('Новый стол', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: 6),
-            const Text('Ставки 10–1000 · блэкджек платит 3:2 · дилер стоит на 17',
+            Text('Ставки 10–1000 · блэкджек платит 3:2 · дилер стоит на 17',
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textDim, fontSize: 12)),
             const SizedBox(height: 14),
             SegmentedButton<bool>(

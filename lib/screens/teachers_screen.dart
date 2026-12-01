@@ -72,10 +72,10 @@ class _TeachersScreenState extends State<TeachersScreen> {
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.border)),
+                    borderSide: BorderSide(color: AppColors.border)),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.border)),
+                    borderSide: BorderSide(color: AppColors.border)),
               ),
             ),
           ),
@@ -105,17 +105,17 @@ class _TeachersScreenState extends State<TeachersScreen> {
           child: ListTile(
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: AppColors.border)),
+                side: BorderSide(color: AppColors.border)),
             leading: CircleAvatar(
               backgroundColor: AppColors.primary.withValues(alpha: 0.15),
               child: Text(
                 name.isNotEmpty ? name[0] : '?',
-                style: const TextStyle(
+                style: TextStyle(
                     color: AppColors.primary, fontWeight: FontWeight.w700),
               ),
             ),
             title: Text(name, style: const TextStyle(fontSize: 14.5)),
-            trailing: const Icon(Icons.chevron_right, color: AppColors.textDim),
+            trailing: Icon(Icons.chevron_right, color: AppColors.textDim),
             onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(

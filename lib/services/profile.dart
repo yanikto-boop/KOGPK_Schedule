@@ -148,7 +148,7 @@ class _TeacherPickerState extends State<_TeacherPicker> {
               child: _error != null
                   ? Center(
                       child: Text(_error!,
-                          style: const TextStyle(color: AppColors.textDim)))
+                          style: TextStyle(color: AppColors.textDim)))
                   : _all == null
                       ? const Center(child: CircularProgressIndicator())
                       : ListView.builder(

@@ -214,7 +214,7 @@ class _DayCard extends StatelessWidget {
                       color: AppColors.primary.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text('сегодня',
+                    child: Text('сегодня',
                         style: TextStyle(
                             fontSize: 11,
                             color: AppColors.primary,
@@ -241,7 +241,7 @@ class _DayCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.border),
         ),
-        child: const Text('Нет пар 🎉',
+        child: Text('Нет пар 🎉',
             style: TextStyle(color: AppColors.textDim)),
       );
 }
@@ -275,7 +275,7 @@ class _LessonTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(lesson.num,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
                         fontSize: 16)),
@@ -288,7 +288,7 @@ class _LessonTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(lesson.time,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: AppColors.textDim, fontSize: 12)),
                 const SizedBox(height: 4),
                 ...lesson.subgroups.map((s) => _subgroup(s)),
@@ -336,7 +336,7 @@ class _LessonTile extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 240),
             child: Text(text,
-                style: const TextStyle(color: AppColors.textDim, fontSize: 12.5)),
+                style: TextStyle(color: AppColors.textDim, fontSize: 12.5)),
           ),
         ],
       );
@@ -362,7 +362,7 @@ class _EmptyState extends StatelessWidget {
           const SizedBox(height: 12),
           Center(
               child: Text(text,
-                  style: const TextStyle(color: AppColors.textDim))),
+                  style: TextStyle(color: AppColors.textDim))),
         ],
       ),
     );
@@ -393,7 +393,7 @@ class StatusView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Text(message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textDim)),
+                style: TextStyle(color: AppColors.textDim)),
           ),
           if (onRetry != null) ...[
             const SizedBox(height: 16),

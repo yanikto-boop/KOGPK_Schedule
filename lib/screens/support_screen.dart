@@ -121,7 +121,7 @@ class _SupportScreenState extends State<SupportScreen>
     return Scaffold(
       appBar: AppBar(title: const Text('Поддержать проект')),
       body: _loading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: AppColors.primary))
           : ListView(
               padding: const EdgeInsets.all(16),
@@ -143,7 +143,7 @@ class _SupportScreenState extends State<SupportScreen>
                           style: TextStyle(
                               fontSize: 17, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                           'Чтобы приложение появилось у студентов на iPhone, '
                           'нужен платный аккаунт разработчика Apple. Поможешь — будет круто 💙',
                           style: TextStyle(color: AppColors.textDim, fontSize: 13)),
@@ -162,15 +162,15 @@ class _SupportScreenState extends State<SupportScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text('Собрано ${_raised.toStringAsFixed(0)} ₽',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.green)),
                           Text('Цель ${_goal.toStringAsFixed(0)} ₽',
-                              style: const TextStyle(color: AppColors.textDim)),
+                              style: TextStyle(color: AppColors.textDim)),
                         ],
                       ),
                       Text('${(pct * 100).toStringAsFixed(0)}%',
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: AppColors.textDim, fontSize: 12)),
                     ],
                   ),
@@ -185,7 +185,7 @@ class _SupportScreenState extends State<SupportScreen>
                       .map((v) => ActionChip(
                             label: Text('$v ₽'),
                             backgroundColor: AppColors.surface,
-                            side: const BorderSide(color: AppColors.border),
+                            side: BorderSide(color: AppColors.border),
                             onPressed: () =>
                                 setState(() => _ctrl.text = v.toString()),
                           ))
@@ -202,10 +202,10 @@ class _SupportScreenState extends State<SupportScreen>
                     fillColor: AppColors.surface,
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border)),
+                        borderSide: BorderSide(color: AppColors.border)),
                     enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border)),
+                        borderSide: BorderSide(color: AppColors.border)),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -218,7 +218,7 @@ class _SupportScreenState extends State<SupportScreen>
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                     'Оплата через ЮKassa (карта, СБП). После оплаты вернись в '
                     'приложение — прогресс обновится сам.',
                     textAlign: TextAlign.center,

@@ -401,7 +401,7 @@ class _PoolTableScreenState extends State<PoolTableScreen> with SingleTickerProv
           child: Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(r['private'] == true ? 'Код комнаты — продиктуйте другу' : 'Комната в общем списке. Код:',
-                  style: const TextStyle(color: AppColors.textDim)),
+                  style: TextStyle(color: AppColors.textDim)),
               const SizedBox(height: 6),
               SelectableText('${r['id']}',
                   style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 4)),
@@ -409,7 +409,7 @@ class _PoolTableScreenState extends State<PoolTableScreen> with SingleTickerProv
               for (final s in seats)
                 Text('${s['ready'] == true ? '✅' : '⏳'} ${s['nick']}${s['online'] == true ? '' : ' (нет связи)'}'),
               if (!full)
-                const Padding(
+                Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Text('ждём соперника…', style: TextStyle(color: AppColors.textDim))),
               if (c.result != null)
@@ -421,7 +421,7 @@ class _PoolTableScreenState extends State<PoolTableScreen> with SingleTickerProv
               if (full && me != null && me['ready'] != true)
                 FilledButton(onPressed: c.ready, child: const Padding(padding: EdgeInsets.all(10), child: Text('Готов')))
               else if (full)
-                const Text('ждём, пока соперник нажмёт «Готов»', style: TextStyle(color: AppColors.textDim)),
+                Text('ждём, пока соперник нажмёт «Готов»', style: TextStyle(color: AppColors.textDim)),
             ]),
           ),
         ),
@@ -585,7 +585,7 @@ class _PoolTableScreenState extends State<PoolTableScreen> with SingleTickerProv
                     child: Align(
                       alignment: Alignment(0, -_spin * 0.7),
                       child: Container(
-                          width: 10, height: 10, decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.red)),
+                          width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.red)),
                     ),
                   ),
                   const SizedBox(height: 3),
