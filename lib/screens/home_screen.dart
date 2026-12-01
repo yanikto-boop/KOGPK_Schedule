@@ -206,7 +206,7 @@ class _HomeScreenState extends State<HomeScreen>
       ),
       body: Column(children: [
         Expanded(child: _body()),
-        const BoredStrip(),
+        BoredStrip(),
       ]),
     );
   }

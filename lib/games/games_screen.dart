@@ -116,6 +116,7 @@ class BoredStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     Widget btn(String emoji, String title, VoidCallback onTap) => Expanded(
           child: Material(
             color: AppColors.surface,

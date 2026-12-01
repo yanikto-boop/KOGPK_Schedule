@@ -57,13 +57,6 @@ class _RootScreenState extends State<RootScreen>
     with WidgetsBindingObserver {
   int _index = 2; // стартуем на «Главной» (по центру)
   bool _showOnboarding = false;
-  final _pages = const [
-    ScheduleScreen(),
-    TeachersScreen(),
-    HomeScreen(),
-    JournalScreen(),
-    SettingsScreen(),
-  ];
 
   Future<void> _maybeOnboard() async {
     final prefs = await SharedPreferences.getInstance();
@@ -120,6 +113,7 @@ class _RootScreenState extends State<RootScreen>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final scaffold = Scaffold(
       body: Column(children: [
         // без сети экраны показывают сохранённые данные — говорим об этом
@@ -137,8 +131,19 @@ class _RootScreenState extends State<RootScreen>
                       style: TextStyle(color: AppColors.textDim, fontSize: 12)),
                 ),
         ),
-        Expanded(child: IndexedStack(index: _index, children: _pages)),
-        const UpdateBar(),
+        Expanded(
+          child: IndexedStack(
+            index: _index,
+            children: [
+              ScheduleScreen(),
+              TeachersScreen(),
+              HomeScreen(),
+              JournalScreen(),
+              SettingsScreen(),
+            ],
+          ),
+        ),
+        UpdateBar(),
       ]),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
