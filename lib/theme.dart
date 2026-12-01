@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'services/widget_service.dart';
 
 /// Цвета и тема приложения «Расписание КОГПК» (динамически от текущей темы).
 class AppColors {
@@ -143,6 +144,7 @@ class ThemeController {
     current.value = preset;
     final p = await SharedPreferences.getInstance();
     await p.setString(_key, preset.name);
+    WidgetService.updateTheme(preset.name).catchError((_) {});
   }
 }
 

@@ -72,6 +72,13 @@ object Countdown {
         context: Context, layout: Int, all: List<Phase>, now: Long,
     ): RemoteViews {
         val v = RemoteViews(context.packageName, layout)
+        val pal = WidgetTheme.of(HomeWidgetPlugin.getData(context))
+        v.setInt(R.id.cd_root, "setBackgroundResource", pal.bgRes)
+        v.setTextColor(R.id.cd_label, pal.primary)
+        v.setTextColor(R.id.cd_timer, pal.text)
+        v.setTextColor(R.id.cd_static, pal.text)
+        v.setTextColor(R.id.cd_title, pal.text)
+        v.setTextColor(R.id.cd_sub, pal.dim)
         val p = all.firstOrNull { now >= it.from && now < it.to }
 
         when {

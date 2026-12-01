@@ -32,6 +32,18 @@ class WidgetService {
     return v;
   }
 
+  static Future<void> updateTheme(String themeName) async {
+    await HomeWidget.saveWidgetData<String>('w_theme', themeName);
+    await HomeWidget.updateWidget(
+        androidName: 'ScheduleWidgetSmall', name: 'ScheduleWidgetSmall');
+    await HomeWidget.updateWidget(
+        androidName: 'ScheduleWidgetWide', name: 'ScheduleWidgetWide');
+    await HomeWidget.updateWidget(
+        androidName: 'CountdownWidgetSmall', name: 'CountdownWidgetSmall');
+    await HomeWidget.updateWidget(
+        androidName: 'CountdownWidgetMedium', name: 'CountdownWidgetMedium');
+  }
+
   /// [fresh] == false — данные из офлайн-кэша: отметку «обновлено» не трогаем.
   static Future<void> update(ScheduleData data, String group,
       {bool fresh = true}) async {

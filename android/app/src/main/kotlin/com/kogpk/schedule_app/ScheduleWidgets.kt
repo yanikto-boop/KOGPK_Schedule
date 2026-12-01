@@ -63,10 +63,16 @@ private fun renderWidget(
     prefs: SharedPreferences,
 ): RemoteViews {
     val views = RemoteViews(context.packageName, layoutId)
+    val pal = WidgetTheme.of(prefs)
+    views.setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
+    views.setTextColor(R.id.w_group, pal.primary)
+    views.setTextColor(R.id.w_day, pal.dim)
+    views.setTextColor(R.id.w_empty, pal.dim)
 
     val group = prefs.getString("w_group", "—") ?: "—"
     views.setTextViewText(R.id.w_group, group)
     if (hasUpdated) {
+        views.setTextColor(R.id.w_updated, pal.dim)
         // время, когда приложение последний раз получило расписание (а не когда
         // виджет перерисовался): по нему видно, свежие ли данные
         val ms = (prefs.getString("w_updated_ms", null) ?: "").toLongOrNull()
@@ -105,6 +111,10 @@ private fun renderWidget(
         for (i in 0 until shown) {
             val parts = lessons.getString(i).split("|")
             val row = RemoteViews(context.packageName, R.layout.widget_row)
+            row.setInt(R.id.row_num, "setBackgroundResource", pal.numBgRes)
+            row.setTextColor(R.id.row_num, pal.primary)
+            row.setTextColor(R.id.row_time, pal.dim)
+            row.setTextColor(R.id.row_subject, pal.text)
             row.setTextViewText(R.id.row_num, parts.getOrNull(0) ?: "")
             row.setTextViewText(R.id.row_time, parts.getOrNull(1) ?: "")
             row.setTextViewText(R.id.row_subject, parts.getOrNull(2) ?: "")
@@ -112,6 +122,8 @@ private fun renderWidget(
         }
         if (total > maxRows) {
             val more = RemoteViews(context.packageName, R.layout.widget_row)
+            more.setInt(R.id.row_num, "setBackgroundResource", pal.numBgRes)
+            more.setTextColor(R.id.row_subject, pal.dim)
             more.setTextViewText(R.id.row_num, "")
             more.setTextViewText(R.id.row_time, "")
             more.setTextViewText(R.id.row_subject, "ещё +${total - maxRows}")
