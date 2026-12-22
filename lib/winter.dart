@@ -465,7 +465,11 @@ class _SnowfallState extends State<Snowfall>
       c.at += c.speed * dt;
       c.age += dt;
     }
-    final height = context.size?.height ?? 0;
+    // при запуске первый тик приходит раньше раскладки: context.size тут
+    // бросает исключение, и тикер замирает до выключения снега
+    final own = context.findRenderObject();
+    final height =
+        own is RenderBox && own.hasSize ? own.size.height : double.infinity;
     _clumps.removeWhere((c) => c.age > 1.6 || c.at.dy > height + 20);
     _wind += _gravity.dx * dt;
     _time.value += dt;
@@ -479,7 +483,8 @@ class _SnowfallState extends State<Snowfall>
     if (fallen <= 0 || Winter._frame - cap._pile!.paintedAt > 3) return;
     final box = cap.context.findRenderObject();
     final own = context.findRenderObject();
-    if (box is! RenderBox || own is! RenderBox || !box.attached) return;
+    if (box is! RenderBox || own is! RenderBox) return;
+    if (!box.attached || !box.hasSize || !own.hasSize) return;
     final origin = own.globalToLocal(box.localToGlobal(Offset.zero));
     for (_debt += fallen; _debt >= 1.3 && _clumps.length < 140; _debt -= 1.3) {
       // чуть внутри карточки: у самого края экрана комки не было бы видно

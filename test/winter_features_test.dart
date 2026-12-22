@@ -239,6 +239,33 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    // как при настоящем запуске: дерево построено, а первый тик анимации
+    // приходит раньше первой раскладки экрана
+    testWidgets('снегопад идёт сразу после запуска приложения', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockStreamHandler(
+          const EventChannel('com.kogpk.schedule/tilt'),
+          MockStreamHandler.inline(onListen: (_, sink) {}));
+      Winter.level = 0;
+      Winter.enabled.value = true;
+      addTearDown(() => Winter.enabled.value = false);
+      tester.binding.attachRootWidget(tester.binding.wrapWithDefaultView(
+          const MaterialApp(
+              home: Stack(children: [
+        Center(child: SnowCap(child: SizedBox(width: 300, height: 100))),
+        Positioned.fill(child: Snowfall()),
+      ]))));
+      // как runApp: дерево строится сразу, раскладка — только в следующем кадре
+      tester.binding.buildOwner!.buildScope(tester.binding.rootElement!);
+      tester.binding.scheduleFrame();
+      for (var i = 0; i < 100; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      expect(tester.takeException(), isNull);
+      expect(Winter.level, greaterThan(0.05));
+      expect(Winter.piles.single.total, greaterThan(0));
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('снег не мешает нажатиям по паре', (tester) async {
       SharedPreferences.setMockInitialValues({});
       Winter.enabled.value = true;
