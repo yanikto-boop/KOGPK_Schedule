@@ -31,11 +31,11 @@ class TiltStream(private val activity: Activity) :
         sink = null
     }
 
+    @Suppress("DEPRECATION") // defaultDisplay: замена есть только с Android 11
     override fun onSensorChanged(event: SensorEvent) {
         val x = event.values[0] / SensorManager.GRAVITY_EARTH
         val y = event.values[1] / SensorManager.GRAVITY_EARTH
         // оси датчика привязаны к корпусу, а экран может быть повёрнут
-        @Suppress("DEPRECATION")
         val (right, up) = when (activity.windowManager.defaultDisplay.rotation) {
             Surface.ROTATION_90 -> -y to x
             Surface.ROTATION_180 -> -x to -y
