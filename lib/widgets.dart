@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
 import 'api.dart';
+import 'winter.dart';
+import 'screens/note_sheet.dart';
 
 String _todayIso() {
   final n = DateTime.now();
@@ -115,9 +117,15 @@ class _ScheduleDayListState extends State<ScheduleDayList> {
                   d.lessons.any((l) => l.subgroups.isNotEmpty);
               return GestureDetector(
                 onTap: () => setState(() => _selected = i),
-                child: Container(
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+                  child: SnowCap(
+                    seed: i + 40,
+                    depth: 4,
+                    drip: 1,
+                    child: Container(
                   width: 50,
-                  margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                   decoration: BoxDecoration(
                     color: isSel ? AppColors.primary : AppColors.surface,
                     borderRadius: BorderRadius.circular(14),
@@ -127,15 +135,17 @@ class _ScheduleDayListState extends State<ScheduleDayList> {
                             : AppColors.border),
                   ),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(_chipWeekday(d),
                           style: TextStyle(
+                              height: 1.1,
                               fontSize: 11,
                               color: isSel ? Colors.white70 : AppColors.textDim)),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 1),
                       Text(_chipDayNum(d),
                           style: TextStyle(
+                              height: 1.15,
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
                               color: isSel ? Colors.white : AppColors.text)),
@@ -150,7 +160,10 @@ class _ScheduleDayListState extends State<ScheduleDayList> {
                               : Colors.transparent,
                         ),
                       ),
+                      const SizedBox(height: 4),
                     ],
+                  ),
+                ),
                   ),
                 ),
               );
@@ -227,81 +240,118 @@ class _DayCard extends StatelessWidget {
           if (lessons.isEmpty)
             _noLessons()
           else
-            ...lessons.map((l) => _LessonTile(lesson: l, teacherMode: teacherMode)),
+            for (final (i, l) in lessons.indexed)
+              _LessonTile(
+                  lesson: l,
+                  date: day.date,
+                  seed: i + 1,
+                  teacherMode: teacherMode),
         ],
       ),
     );
   }
 
-  Widget _noLessons() => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
+  Widget _noLessons() => SnowCap(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Text('Нет пар 🎉',
+              style: TextStyle(color: AppColors.textDim)),
         ),
-        child: Text('Нет пар 🎉',
-            style: TextStyle(color: AppColors.textDim)),
       );
 }
 
 class _LessonTile extends StatelessWidget {
   final Lesson lesson;
+  final String? date;
+  final int seed;
   final bool teacherMode;
-  const _LessonTile({required this.lesson, required this.teacherMode});
+  const _LessonTile(
+      {required this.lesson,
+      required this.date,
+      required this.seed,
+      required this.teacherMode});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Column(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(lesson.num,
-                    style: TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16)),
-              ),
-            ],
+    // у подгрупп бывают разные предметы — у каждого своя заметка
+    final subjects = <String>{};
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: SnowCap(
+        seed: seed,
+        child: Material(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: AppColors.border),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(lesson.time,
-                    style: TextStyle(
-                        color: AppColors.textDim, fontSize: 12)),
-                const SizedBox(height: 4),
-                ...lesson.subgroups.map((s) => _subgroup(s)),
-              ],
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () =>
+                editNote(context, date, lesson.subgroups.first.subject),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(lesson.num,
+                        style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(lesson.time,
+                                  style: TextStyle(
+                                      color: AppColors.textDim, fontSize: 12)),
+                            ),
+                            // подсказка: по нажатию можно оставить заметку
+                            Icon(Icons.edit_note,
+                                size: 18,
+                                color:
+                                    AppColors.textDim.withValues(alpha: 0.7)),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        for (final s in lesson.subgroups)
+                          subjects.add(s.subject)
+                              ? _subgroup(context, s, note: true)
+                              : _subgroup(context, s, note: false),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _subgroup(Subgroup s) {
-    return Padding(
+  Widget _subgroup(BuildContext context, Subgroup s, {required bool note}) {
+    final body = Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,9 +373,13 @@ class _LessonTile extends StatelessWidget {
                 _meta(Icons.person_outline, s.teacher),
             ],
           ),
+          if (note) NoteLine(date: date, subject: s.subject),
         ],
       ),
     );
+    if (lesson.subgroups.length == 1) return body;
+    return InkWell(
+        onTap: () => editNote(context, date, s.subject), child: body);
   }
 
   Widget _meta(IconData icon, String text) => Row(

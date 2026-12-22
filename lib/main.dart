@@ -13,6 +13,8 @@ import 'services/update_flow.dart';
 import 'services/exact_alarm_prompt.dart';
 import 'services/notif_service.dart';
 import 'services/favorites.dart';
+import 'services/notes.dart';
+import 'winter.dart';
 import 'api.dart';
 import 'games/games_api.dart';
 import 'games/durak/cards.dart';
@@ -22,6 +24,8 @@ void main() async {
   registerCardLicense();
   await ThemeController.load();
   await FavoritesService.load();
+  await NotesService.load();
+  await Winter.load();
   runApp(const ScheduleApp());
   // уведомления об изменениях расписания (не блокируем запуск)
   NotifService.init().catchError((_) {});
@@ -115,7 +119,8 @@ class _RootScreenState extends State<RootScreen>
   Widget build(BuildContext context) {
     Theme.of(context);
     final scaffold = Scaffold(
-      body: Column(children: [
+      body: Stack(children: [
+        Column(children: [
         // без сети экраны показывают сохранённые данные — говорим об этом
         ValueListenableBuilder<bool>(
           valueListenable: Api.offline,
@@ -144,8 +149,15 @@ class _RootScreenState extends State<RootScreen>
           ),
         ),
         UpdateBar(),
+        ]),
+        const Positioned.fill(child: Snowfall()),
       ]),
-      bottomNavigationBar: NavigationBarTheme(
+      bottomNavigationBar: SnowCap(
+        seed: 31,
+        radius: 8,
+        depth: 6,
+        drip: 3,
+        child: NavigationBarTheme(
         data: NavigationBarThemeData(
           backgroundColor: AppColors.surface,
           indicatorColor: AppColors.primary.withValues(alpha: 0.20),
@@ -180,6 +192,7 @@ class _RootScreenState extends State<RootScreen>
                 label: 'Ещё'),
           ],
         ),
+      ),
       ),
     );
 

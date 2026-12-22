@@ -1,6 +1,9 @@
 package com.kogpk.schedule_app
 
+import android.Manifest
 import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
@@ -8,10 +11,13 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 import org.json.JSONArray
@@ -27,11 +33,15 @@ import org.json.JSONArray
 object Countdown {
     private const val KEY = "w_timeline"
     private const val TICK_REQUEST = 4201
+    private const val ONGOING_KEY = "w_ongoing"
+    private const val NOTIFICATION_ID = 4202
+    private const val CHANNEL_ID = "next_pair"
 
     private class Phase(
         val from: Long, val to: Long,
         val label: String, val title: String, val sub: String,
         val timer: Boolean,
+        val noteTitle: String, val noteBody: String,
     )
 
     private fun phases(prefs: SharedPreferences): List<Phase> = try {
@@ -42,6 +52,7 @@ object Countdown {
                 o.getLong("f"), o.getLong("t"),
                 o.optString("lb"), o.optString("tl"), o.optString("sb"),
                 o.optBoolean("tm"),
+                o.optString("nt"), o.optString("nb"),
             )
         }
     } catch (e: Exception) {
@@ -65,7 +76,62 @@ object Countdown {
             placed += ids.size
             for (id in ids) mgr.updateAppWidget(id, render(context, layout, all, now))
         }
-        if (placed > 0) scheduleNext(context, all, now) else cancel(context)
+        val ongoing = prefs.getBoolean(ONGOING_KEY, false)
+        notifyPair(context, ongoing, all, now)
+        if (placed > 0 || ongoing) scheduleNext(context, all, now) else cancel(context)
+    }
+
+    /** Постоянное тихое уведомление «следующая пара и кабинет». */
+    private fun notifyPair(
+        context: Context, enabled: Boolean, all: List<Phase>, now: Long,
+    ) {
+        val manager = NotificationManagerCompat.from(context)
+        val p = if (enabled) all.firstOrNull { now >= it.from && now < it.to } else null
+        if (p == null || p.noteTitle.isEmpty()) {
+            manager.cancel(NOTIFICATION_ID)
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.getSystemService(NotificationManager::class.java)
+                ?.createNotificationChannel(
+                    NotificationChannel(
+                        CHANNEL_ID, "Следующая пара", NotificationManager.IMPORTANCE_LOW
+                    ).apply { setShowBadge(false) }
+                )
+        }
+        val open = PendingIntent.getActivity(
+            context, 0,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val b = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_pair)
+            .setContentTitle(p.noteTitle)
+            .setContentText(p.noteBody)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(p.noteBody))
+            .setContentIntent(open)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        // без точного будильника отсчёт мог бы уйти в минус — тогда без него
+        if (p.timer && canExact(context)) {
+            b.setWhen(p.to).setShowWhen(true)
+                .setUsesChronometer(true).setChronometerCountDown(true)
+        } else {
+            b.setShowWhen(false)
+        }
+        try {
+            manager.notify(NOTIFICATION_ID, b.build())
+        } catch (e: SecurityException) {
+            // разрешение отозвали между проверкой и показом
+        }
     }
 
     private fun render(

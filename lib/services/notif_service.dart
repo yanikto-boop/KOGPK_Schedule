@@ -68,6 +68,19 @@ class NotifService {
     );
   }
 
+  /// Спрашивает разрешение на уведомления; false — пользователь не разрешил.
+  static Future<bool> requestPermission() async {
+    try {
+      return await _plugin
+              .resolvePlatformSpecificImplementation<
+                  AndroidFlutterLocalNotificationsPlugin>()
+              ?.requestNotificationsPermission() ??
+          true;
+    } catch (_) {
+      return true;
+    }
+  }
+
   static Future<bool> enabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_prefEnabled) ?? true;

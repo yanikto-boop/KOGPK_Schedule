@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -14,6 +15,9 @@ import 'rooms_screen.dart';
 import '../services/notif_service.dart';
 import '../services/profile.dart';
 import '../games/games_screen.dart';
+import '../services/exact_alarm_prompt.dart';
+import '../services/widget_service.dart';
+import '../winter.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -26,6 +30,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   int _tapCount = 0;
   bool _notif = true;
   bool _beta = false;
+  bool _ongoing = false; // следующая пара в шторке
   String? _teacher; // режим преподавателя
   int _subgroup = 0; // 0 — все подгруппы
   DateTime _lastTap = DateTime.fromMillisecondsSinceEpoch(0);
@@ -42,8 +47,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     UpdateService.betaEnabled().then((v) {
       if (mounted) setState(() => _beta = v);
     });
+    WidgetService.ongoingEnabled().then((v) {
+      if (mounted) setState(() => _ongoing = v);
+    });
     Profile.changed.addListener(_loadRole);
     _loadRole();
+  }
+
+  Future<void> _setOngoing(bool v) async {
+    if (v && !await NotifService.requestPermission()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Разреши уведомления в настройках телефона')));
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _ongoing = v);
+    await WidgetService.setOngoing(v);
+    if (v && mounted) await ExactAlarmPrompt.maybeAsk(context, force: true);
   }
 
   @override
@@ -372,31 +393,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   : 'Что поменялось в расписании твоей группы',
               onTap: () => Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const ChangesScreen()))),
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: SwitchListTile(
-              secondary:
-                  Icon(Icons.notifications_active, color: AppColors.primary),
-              title: const Text('Уведомления об изменениях',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('Пуш, когда в расписании что-то поменялось',
-                  style: TextStyle(color: AppColors.textDim, fontSize: 12)),
+          _switch(
+              seed: 21,
+              icon: Icons.notifications_active,
+              title: 'Уведомления об изменениях',
+              subtitle: 'Пуш, когда в расписании что-то поменялось',
               value: _notif,
-              activeColor: AppColors.primary,
               onChanged: (v) async {
                 await NotifService.setEnabled(v);
                 setState(() => _notif = v);
-              },
+              }),
+          // постоянное уведомление рисует нативный Android-код
+          if (defaultTargetPlatform == TargetPlatform.android)
+            _switch(
+              seed: 22,
+              icon: Icons.push_pin_outlined,
+              title: 'Следующая пара в шторке',
+              subtitle: 'Пара и кабинет всегда в уведомлениях',
+              value: _ongoing,
+              onChanged: _setOngoing),
+          if (Winter.inSeason(DateTime.now()))
+            ValueListenableBuilder<bool>(
+              valueListenable: Winter.enabled,
+              builder: (_, on, _) => _switch(
+                  seed: 23,
+                  icon: Icons.ac_unit,
+                  title: 'Новогодний снег',
+                  subtitle: 'Сугробы на карточках, снегопад и гирлянда',
+                  value: on,
+                  onChanged: Winter.setEnabled),
             ),
-            ),
-          ),
           _tile(Icons.videogame_asset_outlined, 'Игры',
               subtitle: 'Block Boom, дурак онлайн, таблица лидеров',
               onTap: () => Navigator.push(context,
@@ -416,31 +442,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _tile(Icons.dashboard_customize, 'Добавить виджет на рабочий стол',
               subtitle: 'Пары на ближайший день — 2×2 или 4×2',
               onTap: _addWidget),
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: SwitchListTile(
-                secondary: Icon(Icons.science_outlined,
-                    color: AppColors.primary),
-                title: const Text('Бета-обновления',
-                    style: TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('Получать ранние тестовые сборки',
-                    style: TextStyle(color: AppColors.textDim, fontSize: 12)),
-                value: _beta,
-                activeColor: AppColors.primary,
-                onChanged: (v) async {
-                  await UpdateService.setBetaEnabled(v);
-                  setState(() => _beta = v);
-                },
-              ),
-            ),
-          ),
+          _switch(
+              seed: 24,
+              icon: Icons.science_outlined,
+              title: 'Бета-обновления',
+              subtitle: 'Получать ранние тестовые сборки',
+              value: _beta,
+              onChanged: (v) async {
+                await UpdateService.setBetaEnabled(v);
+                setState(() => _beta = v);
+              }),
           _tile(Icons.system_update, 'Проверить обновление',
               subtitle: 'Свежая версия приложения', onTap: _checkUpdate),
           _tile(Icons.smart_toy_outlined, 'Telegram-бот расписания',
@@ -477,28 +488,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Widget _card(int seed, Widget child) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: SnowCap(
+          seed: seed,
+          depth: 5,
+          drip: 4,
+          // своя Material — иначе фон контейнера перекрывает эффект нажатия
+          child: Material(
+            color: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: AppColors.border),
+            ),
+            child: child,
+          ),
+        ),
+      );
+
+  Widget _switch(
+          {required int seed,
+          required IconData icon,
+          required String title,
+          required String subtitle,
+          required bool value,
+          required ValueChanged<bool> onChanged}) =>
+      _card(
+        seed,
+        SwitchListTile(
+          secondary: Icon(icon, color: AppColors.primary),
+          title:
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(subtitle,
+              style: TextStyle(color: AppColors.textDim, fontSize: 12)),
+          value: value,
+          activeThumbColor: AppColors.primary,
+          onChanged: onChanged,
+        ),
+      );
+
   Widget _tile(IconData icon, String title,
       {String? subtitle, VoidCallback? onTap}) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      // своя Material — иначе фон контейнера перекрывает эффект нажатия
-      child: Material(
-        type: MaterialType.transparency,
-        child: ListTile(
-          leading: Icon(icon, color: AppColors.primary),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: subtitle != null
-              ? Text(subtitle,
-                  style: TextStyle(color: AppColors.textDim, fontSize: 12))
-              : null,
-          trailing: Icon(Icons.chevron_right, color: AppColors.textDim),
-          onTap: onTap,
-        ),
+    return _card(
+      title.length,
+      ListTile(
+        leading: Icon(icon, color: AppColors.primary),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: subtitle != null
+            ? Text(subtitle,
+                style: TextStyle(color: AppColors.textDim, fontSize: 12))
+            : null,
+        trailing: Icon(Icons.chevron_right, color: AppColors.textDim),
+        onTap: onTap,
       ),
     );
   }

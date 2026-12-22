@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
 import 'native.dart';
+import 'widget_service.dart';
 
 /// Просит разрешение на точные будильники, когда на рабочем столе есть
 /// виджет-таймер. Без разрешения виджет всё равно работает, но стадия
@@ -11,15 +12,21 @@ class ExactAlarmPrompt {
   static const _cooldown = Duration(days: 3);
   static bool _showing = false;
 
-  static Future<void> maybeAsk(BuildContext context) async {
+  /// [force] — пользователь сам только что включил уведомление: спрашиваем,
+  /// даже если недавно уже спрашивали.
+  static Future<void> maybeAsk(BuildContext context,
+      {bool force = false}) async {
     if (_showing) return;
     if (await Native.exactAlarmAllowed()) return;
-    if (!await Native.countdownWidgetsPlaced()) return;
+    if (!await Native.countdownWidgetsPlaced() &&
+        !await WidgetService.ongoingEnabled()) {
+      return;
+    }
 
     final prefs = await SharedPreferences.getInstance();
     final askedAt = prefs.getInt(_askedAtKey) ?? 0;
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (now - askedAt < _cooldown.inMilliseconds) return;
+    if (!force && now - askedAt < _cooldown.inMilliseconds) return;
     await prefs.setInt(_askedAtKey, now);
 
     if (!context.mounted) return;
@@ -29,13 +36,12 @@ class ExactAlarmPrompt {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: AppColors.surface,
-          title: const Text('Точный таймер в виджете'),
+          title: const Text('Переключение по звонку'),
           content: Text(
-              'Чтобы виджет переключался ровно по звонку — с «до конца '
-              'половины» на «перерыв» и дальше, — разреши приложению '
-              'будильники и напоминания.\n\n'
-              'Без этого таймер всё равно работает, но смена может '
-              'запаздывать на минуту-другую.',
+              'Чтобы виджет и уведомление о паре переключались ровно по '
+              'звонку, разреши приложению будильники и напоминания.\n\n'
+              'Без этого всё работает, но смена может запаздывать на '
+              'минуту-другую.',
               style: TextStyle(color: AppColors.textDim, height: 1.35)),
           actions: [
             TextButton(

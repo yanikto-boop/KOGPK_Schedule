@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import '../api.dart';
 import 'countdown_timeline.dart';
+import 'notes.dart';
+import 'profile.dart';
 
 /// Готовит данные для виджетов на главный экран и обновляет их.
 ///
@@ -9,6 +12,46 @@ import 'countdown_timeline.dart';
 /// Нативный код сам выбирает, какой день показать: пока не закончилась
 /// последняя пара текущего дня — показывает сегодня, после — следующий день.
 class WidgetService {
+  static const _ongoingKey = 'w_ongoing';
+
+  /// Включено ли постоянное уведомление со следующей парой.
+  static Future<bool> ongoingEnabled() async {
+    try {
+      return await HomeWidget.getWidgetData<bool>(_ongoingKey,
+              defaultValue: false) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setOngoing(bool v) async {
+    await HomeWidget.saveWidgetData<bool>(_ongoingKey, v);
+    try {
+      await refresh();
+    } catch (_) {
+      // расписание не загрузилось — покажем по сохранённым стадиям
+      await _notifyOngoing();
+    }
+  }
+
+  /// Перечитать расписание профиля и перерисовать виджеты и уведомление.
+  static Future<void> refresh() async {
+    final r = await Profile.loadSchedule();
+    if (r == null) {
+      await _notifyOngoing();
+      return;
+    }
+    await update(r.data, r.label, fresh: !Api.offline.value);
+  }
+
+  // уведомление рисует тот же нативный код, что и таймеры; виджетом он не
+  // является, поэтому будим его отдельно
+  static Future<void> _notifyOngoing() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    await HomeWidget.updateWidget(androidName: 'CountdownTickReceiver');
+  }
+
   static String _todayIso() {
     final n = DateTime.now();
     return '${n.year.toString().padLeft(4, '0')}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
@@ -94,7 +137,9 @@ class WidgetService {
     }
     await HomeWidget.saveWidgetData<String>('w_days', jsonEncode(days));
 
-    final timeline = CountdownTimeline.build(data.days, DateTime.now());
+    await NotesService.load();
+    final timeline = CountdownTimeline.build(data.days, DateTime.now(),
+        notes: NotesService.text);
     await HomeWidget.saveWidgetData<String>(
         'w_timeline', jsonEncode(timeline.map((p) => p.toJson()).toList()));
 
@@ -106,5 +151,6 @@ class WidgetService {
         androidName: 'CountdownWidgetSmall', name: 'CountdownWidgetSmall');
     await HomeWidget.updateWidget(
         androidName: 'CountdownWidgetMedium', name: 'CountdownWidgetMedium');
+    await _notifyOngoing();
   }
 }

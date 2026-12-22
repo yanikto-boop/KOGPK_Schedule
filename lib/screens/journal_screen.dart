@@ -3,6 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import '../api.dart';
 import '../theme.dart';
+import '../winter.dart';
+import '../services/grade_calc.dart';
+import 'grade_calc_sheet.dart';
 import '../widgets.dart';
 import 'attendance_screen.dart';
 import '../errors.dart';
@@ -159,7 +162,10 @@ class _JournalScreenState extends State<JournalScreen> {
     final updated = d.cachedAt != null
         ? DateFormat('dd.MM HH:mm').format(d.cachedAt!.toLocal())
         : '';
-    return Container(
+    return SnowCap(
+      seed: 5,
+      radius: 16,
+      child: Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: [
@@ -199,7 +205,7 @@ class _JournalScreenState extends State<JournalScreen> {
           ],
         ],
       ),
-    );
+    ));
   }
 
   Widget _stat(String label, String value,
@@ -265,7 +271,9 @@ class _SubjectCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       // Material, а не Container: иначе ExpansionTile рисует отклик нажатия
       // под фоном контейнера и его не видно.
-      child: Material(
+      child: SnowCap(
+        seed: subject.subject.length + subject.gradeCount * 31,
+        child: Material(
         color: AppColors.surface,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
@@ -312,16 +320,44 @@ class _SubjectCard extends StatelessWidget {
                             fontWeight: FontWeight.w700)),
                   )
                 : Icon(Icons.expand_more, color: AppColors.textDim),
-            children: rows.isEmpty
-                ? [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text('Оценок пока нет',
-                          style: TextStyle(color: AppColors.textDim)),
-                    )
-                  ]
-                : rows.map((e) => _gradeRow(e)).toList(),
+            children: [
+              _calcButton(context),
+              if (rows.isEmpty)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Оценок пока нет',
+                      style: TextStyle(color: AppColors.textDim)),
+                )
+              else
+                for (final e in rows) _gradeRow(e),
+            ],
           ),
+        ),
+      ),
+      ),
+    );
+  }
+
+  /// Сразу говорит, сколько пятёрок до следующей оценки; подробности — в окне.
+  Widget _calcButton(BuildContext context) {
+    final grades = subjectGrades(subject);
+    final sum = grades.fold(0, (a, b) => a + b);
+    var label = 'Калькулятор среднего';
+    if (grades.isNotEmpty) {
+      final target = GradeCalc.nextTarget(sum, grades.length);
+      final k = GradeCalc.needed(sum, grades.length, 5, target);
+      if (k != null && k > 0) {
+        label = 'До ${target ~/ 10},${target % 10}: ещё ${GradeCalc.count(k, 5)}';
+      }
+    }
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: OutlinedButton.icon(
+          onPressed: () => showGradeCalc(context, subject),
+          icon: const Icon(Icons.calculate_outlined, size: 18),
+          label: Text(label),
         ),
       ),
     );

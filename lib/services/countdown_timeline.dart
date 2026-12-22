@@ -13,8 +13,13 @@ class WidgetPhase {
   /// true — тикающий отсчёт до [to]; false — статичный текст [sub].
   final bool timer;
 
+  /// Заголовок и текст уведомления «следующая пара»; пусто — не показывать.
+  final String noteTitle;
+  final String noteBody;
+
   const WidgetPhase(
-      this.from, this.to, this.label, this.title, this.sub, this.timer);
+      this.from, this.to, this.label, this.title, this.sub, this.timer,
+      {this.noteTitle = '', this.noteBody = ''});
 
   Map<String, dynamic> toJson() => {
         'f': from.millisecondsSinceEpoch,
@@ -23,6 +28,8 @@ class WidgetPhase {
         'tl': title,
         'sb': sub,
         'tm': timer,
+        'nt': noteTitle,
+        'nb': noteBody,
       };
 }
 
@@ -38,7 +45,7 @@ class CountdownTimeline {
 
   /// Стадии от начала сегодняшнего дня до конца последней загруженной пары.
   static List<WidgetPhase> build(List<DaySchedule> days, DateTime now,
-      {int maxDays = 10}) {
+      {int maxDays = 10, String Function(String date, String subject)? notes}) {
     final today = DateTime(now.year, now.month, now.day);
     final out = <WidgetPhase>[];
     var cursor = today;
@@ -52,17 +59,34 @@ class CountdownTimeline {
       if (blocks.isEmpty) continue;
       if (++used > maxDays) break;
 
-      _addWait(out, cursor, blocks.first);
+      String note(PairBlock b) {
+        final t = notes?.call(d.date!, b.subject) ?? '';
+        return t.isEmpty ? '' : '\n📝 $t';
+      }
+
+      _addWait(out, cursor, blocks.first, note(blocks.first));
       PairBlock? prev;
-      for (final b in blocks) {
+      for (var j = 0; j < blocks.length; j++) {
+        final b = blocks[j];
+        final next = j + 1 < blocks.length ? blocks[j + 1] : null;
         if (prev != null) {
-          _add(out, prev.end, b.start, 'Перемена', b.subject, _where(b), true);
+          _add(out, prev.end, b.start, 'Перемена', b.subject, _where(b), true,
+              noteTitle: 'Следующая: ${_ref(b)}',
+              noteBody: 'Перемена · начало в ${_hm(b.start)}${note(b)}');
         }
+        // во время пары главное — куда идти дальше
+        final title = next == null
+            ? 'Последняя пара: ${_ref(b)}'
+            : 'Дальше: ${_ref(next)}';
+        final when = next == null ? '' : 'в ${_hm(next.start)} · ';
+        final extra = note(next ?? b);
         for (var i = 0; i < b.segments.length; i++) {
           final s = b.segments[i];
           if (i > 0) {
             _add(out, b.segments[i - 1].end, s.start,
-                'Перерыв · до ${i + 1} половины', b.subject, _where(b), true);
+                'Перерыв · до ${i + 1} половины', b.subject, _where(b), true,
+                noteTitle: title,
+                noteBody: '${when}сейчас перерыв$extra');
           }
           _add(
               out,
@@ -71,7 +95,9 @@ class CountdownTimeline {
               b.segments.length > 1 ? 'До конца ${i + 1} половины' : 'До конца пары',
               b.subject,
               _where(b),
-              true);
+              true,
+              noteTitle: title,
+              noteBody: '${when}идёт ${b.num} пара$extra');
         }
         prev = b;
       }
@@ -85,7 +111,8 @@ class CountdownTimeline {
   /// Ожидание первой пары дня: статичное «Завтра в 08:00» (по кусочку на
   /// каждые сутки, чтобы «завтра» после полуночи стало «сегодня»), а за
   /// [longWait] до звонка — живой отсчёт.
-  static void _addWait(List<WidgetPhase> out, DateTime from, PairBlock first) {
+  static void _addWait(
+      List<WidgetPhase> out, DateTime from, PairBlock first, String note) {
     var timerFrom = first.start.subtract(longWait);
     if (timerFrom.isBefore(from)) timerFrom = from;
 
@@ -93,19 +120,31 @@ class CountdownTimeline {
     while (piece.isBefore(timerFrom)) {
       final nextMidnight = DateTime(piece.year, piece.month, piece.day + 1);
       final end = nextMidnight.isBefore(timerFrom) ? nextMidnight : timerFrom;
-      _add(out, piece, end, 'Следующая пара', first.subject,
-          '${_when(piece, first.start)} в ${_hm(first.start)}', false);
+      final at = '${_when(piece, first.start)} в ${_hm(first.start)}';
+      // в каникулы и длинные выходные уведомление не висит
+      final near = first.start.difference(piece) <= const Duration(hours: 36);
+      _add(out, piece, end, 'Следующая пара', first.subject, at, false,
+          noteTitle: near ? 'Первая: ${_ref(first)}' : '',
+          noteBody: near ? '$at$note' : '');
       piece = end;
     }
     _add(out, timerFrom, first.start, 'До начала пар', first.subject,
-        _where(first), true);
+        _where(first), true,
+        noteTitle: 'Первая: ${_ref(first)}',
+        noteBody: 'начало в ${_hm(first.start)}$note');
   }
 
   static void _add(List<WidgetPhase> out, DateTime from, DateTime to,
-      String label, String title, String sub, bool timer) {
+      String label, String title, String sub, bool timer,
+      {String noteTitle = '', String noteBody = ''}) {
     if (!to.isAfter(from)) return;
-    out.add(WidgetPhase(from, to, label, title, sub, timer));
+    out.add(WidgetPhase(from, to, label, title, sub, timer,
+        noteTitle: noteTitle, noteBody: noteBody));
   }
+
+  /// Кабинет впереди: он должен быть виден, даже если строка обрежется.
+  static String _ref(PairBlock b) =>
+      [b.room, b.subject, b.group].where((s) => s.isNotEmpty).join(' · ');
 
   /// «Сегодня» / «Завтра» / «В среду» — относительно дня [at].
   static String _when(DateTime at, DateTime target) {

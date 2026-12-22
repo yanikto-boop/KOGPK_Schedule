@@ -9,6 +9,8 @@ import '../pair.dart';
 import '../services/profile.dart';
 import '../services/notif_service.dart';
 import '../games/games_screen.dart';
+import '../winter.dart';
+import 'note_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -51,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen>
       if (rolled) _load(silent: true);
     });
     Profile.changed.addListener(_onProfile);
+    Winter.enabled.addListener(_onWinter);
     _load();
   }
 
@@ -58,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     Profile.changed.removeListener(_onProfile);
+    Winter.enabled.removeListener(_onWinter);
     _ticker?.cancel();
     super.dispose();
   }
@@ -70,6 +74,8 @@ class _HomeScreenState extends State<HomeScreen>
   DateTime? _loadedAt;
 
   void _onProfile() => _load();
+
+  void _onWinter() => setState(() {});
 
   /// [silent] — фоновое обновление: без экрана «Загрузка…», ошибка не
   /// затирает уже показанные пары.
@@ -174,6 +180,7 @@ class _HomeScreenState extends State<HomeScreen>
     return Scaffold(
       appBar: AppBar(
         title: const Text('Главная'),
+        bottom: Winter.enabled.value ? const Garland() : null,
         actions: [
           ValueListenableBuilder<bool>(
             valueListenable: NotifService.unread,
@@ -227,10 +234,32 @@ class _HomeScreenState extends State<HomeScreen>
       onRefresh: _load,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: _content(),
+        children: [..._content(), _newYearLine()],
       ),
     );
   }
+
+  Widget _newYearLine() => ValueListenableBuilder<bool>(
+        valueListenable: Winter.enabled,
+        builder: (_, on, _) {
+          if (!on) return const SizedBox.shrink();
+          final left = Winter.daysToNewYear(_now);
+          final mod = left % 10, teens = left % 100 >= 11 && left % 100 <= 14;
+          final word = mod == 1 && !teens
+              ? 'день'
+              : (mod >= 2 && mod <= 4 && !teens ? 'дня' : 'дней');
+          return Padding(
+            padding: const EdgeInsets.only(top: 18),
+            child: Center(
+              child: Text(
+                  left == 0
+                      ? '🎄 С Новым годом!'
+                      : '🎄 До Нового года $left $word',
+                  style: TextStyle(color: AppColors.textDim, fontSize: 13)),
+            ),
+          );
+        },
+      );
 
   List<Widget> _content() {
     if (_dayLabel != null && _today.isNotEmpty) return _futureDay();
@@ -355,7 +384,13 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _bigCard(
       {required String label, required String value, required String sub}) {
-    return Container(
+    return SnowCap(
+      seed: 7,
+      radius: 22,
+      depth: 11,
+      drip: 12,
+      child: Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -391,18 +426,27 @@ class _HomeScreenState extends State<HomeScreen>
               style: TextStyle(color: AppColors.textDim, fontSize: 13)),
         ],
       ),
-    );
+    ));
   }
 
   Widget _pairCard(String title, PairBlock b, {bool accent = false}) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+    String two(int v) => v.toString().padLeft(2, '0');
+    final date = '${b.start.year}-${two(b.start.month)}-${two(b.start.day)}';
+    return SnowCap(
+      seed: int.tryParse(b.num) ?? 3,
+      radius: 16,
+      child: Material(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: accent ? AppColors.primary : AppColors.border),
-      ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+              color: accent ? AppColors.primary : AppColors.border),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => editNote(context, date, b.subject),
+          child: Padding(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -414,9 +458,10 @@ class _HomeScreenState extends State<HomeScreen>
                       fontSize: 11,
                       letterSpacing: 1,
                       fontWeight: FontWeight.w700)),
-              const Spacer(),
-              Flexible(
+              const SizedBox(width: 8),
+              Expanded(
                 child: Text(
+                    textAlign: TextAlign.right,
                     b.segments.length > 1
                         ? '${_hm(b.segments.first.start)}–${_hm(b.segments.first.end)} · '
                             '${_hm(b.segments.last.start)}–${_hm(b.segments.last.end)}'
@@ -468,6 +513,7 @@ class _HomeScreenState extends State<HomeScreen>
                           _meta(Icons.groups_outlined, b.group),
                       ],
                     ),
+                    NoteLine(date: date, subject: b.subject),
                   ],
                 ),
               ),
@@ -475,17 +521,25 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         ],
       ),
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _infoCard(String text) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+  Widget _infoCard(String text) => SnowCap(
+        seed: 11,
+        radius: 16,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Text(text, style: TextStyle(color: AppColors.textDim)),
         ),
-        child: Text(text, style: TextStyle(color: AppColors.textDim)),
       );
 
   Widget _meta(IconData icon, String text) => Row(
