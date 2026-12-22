@@ -1,10 +1,13 @@
 // Калькулятор среднего, заметки к парам, уведомление о паре и снег.
+import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schedule_app/api.dart';
 import 'package:schedule_app/services/countdown_timeline.dart';
 import 'package:schedule_app/services/grade_calc.dart';
 import 'package:schedule_app/services/notes.dart';
+import 'package:schedule_app/snow_pile.dart';
 import 'package:schedule_app/widgets.dart';
 import 'package:schedule_app/winter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -123,24 +126,117 @@ void main() {
       expect(Winter.inSeason(DateTime(2026, 12, 22)), isTrue);
       expect(Winter.inSeason(DateTime(2027, 1, 10)), isTrue);
       expect(Winter.inSeason(DateTime(2027, 2, 1)), isFalse);
-      expect(Winter.daysToNewYear(DateTime(2026, 12, 22, 23, 59)), 10);
-      expect(Winter.daysToNewYear(DateTime(2027, 1, 1)), 0);
     });
 
-    test('сугроб лежит на верхней кромке и не уходит вниз по карточке', () {
+    test('до Нового года: дни, за трое суток часы, по UTC+5', () {
+      // 16:45 по времени колледжа = 11:45 UTC
+      String at(int day, int h, [int m = 0]) =>
+          Winter.newYearText(DateTime.utc(2026, 12, day, h - 5, m));
+      expect(at(22, 16, 45), '🎄 До Нового года 10 дней');
+      expect(at(28, 23), '🎄 До Нового года 4 дня');
+      expect(at(29, 0), '🎄 До Нового года 72 часа');
+      expect(at(29, 16, 45), '🎄 До Нового года 55 часов');
+      expect(at(31, 3), '🎄 До Нового года 21 час');
+      expect(at(31, 23, 15), '🎄 До Нового года 45 минут');
+      expect(at(32, 0), '🎄 С Новым годом!');
+    });
+
+    SnowPile pile(double level, [double width = 336]) =>
+        SnowPile(3)..resize(width, level);
+
+    test('сначала карточка чистая, потом снег накапливается', () {
+      final p = pile(0);
+      expect(p.total, 0);
+      expect(p.path(radius: 14, depth: 7, drips: 7).getBounds().isEmpty, isTrue);
+      final rnd = Random(1);
+      for (var i = 0; i < 50; i++) {
+        p.grow(0.01, rnd);
+      }
+      final half = p.total;
+      expect(half, greaterThan(0));
+      for (var i = 0; i < 500; i++) {
+        p.grow(0.01, rnd);
+      }
+      expect(p.total, greaterThan(half));
+      for (var i = 0; i < p.h.length; i++) {
+        expect(p.h[i], closeTo(p.limit[i], 1e-9));
+      }
+    });
+
+    test('при наклоне снег съезжает в нужную сторону и сваливается', () {
+      for (final dir in [-1, 1]) {
+        final p = pile(1);
+        final before = p.total;
+        var fallen = p.slide(dir, 10);
+        // ничего не пропало: что не на карточке, то свалилось
+        expect(p.total + fallen, closeTo(before, 1e-6));
+        // со стороны, откуда уехало, карточка голая
+        final high = dir > 0 ? p.h.take(10) : p.h.skip(p.h.length - 10);
+        expect(high.every((v) => v == 0), isTrue);
+        for (var i = 0; i < 40; i++) {
+          fallen += p.slide(dir, 3);
+        }
+        expect(p.total, 0);
+        expect(fallen, closeTo(before, 1e-6));
+      }
+    });
+
+    test('снег лежит на верхней кромке и не уходит вниз по карточке', () {
       for (var seed = 0; seed < 40; seed++) {
         for (final w in [42.0, 336.0]) {
-          final b = SnowCapPainter(
-                  seed: seed, radius: 14, depth: 7, drip: 7, light: false)
-              .path(w, 1)
+          final b = (SnowPile(seed)..resize(w, 1))
+              .path(radius: 14, depth: 7, drips: 7)
               .getBounds();
           expect(b.top, lessThan(0));
-          expect(b.top, greaterThan(-12));
+          expect(b.top, greaterThan(-13));
           expect(b.bottom, lessThan(12));
           expect(b.left, greaterThan(-1));
           expect(b.right, lessThan(w + 1));
         }
       }
+    });
+
+    testWidgets('снегопад насыпает, наклон стряхивает', (tester) async {
+      MockStreamHandlerEventSink? sensor;
+      tester.binding.defaultBinaryMessenger.setMockStreamHandler(
+          const EventChannel('com.kogpk.schedule/tilt'),
+          MockStreamHandler.inline(onListen: (_, sink) {
+            sensor = sink;
+          }));
+      Winter.level = 0;
+      Winter.enabled.value = true;
+      addTearDown(() => Winter.enabled.value = false);
+      await tester.pumpWidget(const MaterialApp(
+          home: Stack(children: [
+        Center(
+            child: SnowCap(child: SizedBox(width: 300, height: 100))),
+        Positioned.fill(child: Snowfall()),
+      ])));
+      Future<void> run(int seconds) async {
+        for (var i = 0; i < seconds * 25; i++) {
+          await tester.pump(const Duration(milliseconds: 40));
+        }
+      }
+
+      double snow() => Winter.piles.single.total;
+      await run(1);
+      final start = snow();
+      await run(8);
+      expect(snow(), greaterThan(start * 3));
+
+      // стоит ровно — снег никуда не девается
+      sensor!.success([0.1, 0.99]);
+      final kept = snow();
+      await run(1);
+      expect(snow(), greaterThanOrEqualTo(kept));
+
+      for (var i = 0; i < 20; i++) {
+        sensor!.success([0.8, 0.6]);
+      }
+      await run(4);
+      expect(snow(), 0);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('снег не мешает нажатиям по паре', (tester) async {

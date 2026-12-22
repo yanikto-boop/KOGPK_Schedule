@@ -419,7 +419,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   seed: 23,
                   icon: Icons.ac_unit,
                   title: 'Новогодний снег',
-                  subtitle: 'Сугробы на карточках, снегопад и гирлянда',
+                  subtitle: 'Копится на карточках, наклони телефон — свалится',
                   value: on,
                   onChanged: Winter.setEnabled),
             ),

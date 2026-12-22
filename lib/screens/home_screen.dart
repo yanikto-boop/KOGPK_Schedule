@@ -233,33 +233,16 @@ class _HomeScreenState extends State<HomeScreen>
       backgroundColor: AppColors.surface,
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [..._content(), _newYearLine()],
+        // зимой сверху нужно место под сугроб большой карточки
+        padding: EdgeInsets.fromLTRB(
+            16, Winter.enabled.value ? 22 : 12, 16, 24),
+        children: [
+          ..._content(),
+          if (Winter.enabled.value) const NewYearLine(),
+        ],
       ),
     );
   }
-
-  Widget _newYearLine() => ValueListenableBuilder<bool>(
-        valueListenable: Winter.enabled,
-        builder: (_, on, _) {
-          if (!on) return const SizedBox.shrink();
-          final left = Winter.daysToNewYear(_now);
-          final mod = left % 10, teens = left % 100 >= 11 && left % 100 <= 14;
-          final word = mod == 1 && !teens
-              ? 'день'
-              : (mod >= 2 && mod <= 4 && !teens ? 'дня' : 'дней');
-          return Padding(
-            padding: const EdgeInsets.only(top: 18),
-            child: Center(
-              child: Text(
-                  left == 0
-                      ? '🎄 С Новым годом!'
-                      : '🎄 До Нового года $left $word',
-                  style: TextStyle(color: AppColors.textDim, fontSize: 13)),
-            ),
-          );
-        },
-      );
 
   List<Widget> _content() {
     if (_dayLabel != null && _today.isNotEmpty) return _futureDay();
